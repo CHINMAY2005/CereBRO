@@ -1,0 +1,117 @@
+Project 15: AI-Powered Personalized Learning Companion 
+Day 1: Project Document & Architecture Setup (20 Marks) 
+Focus Area: Problem & Planning 
+●​ Technical Tasks: Define the system architecture connecting the React frontend, the 
+FastAPI backend, and the LLM routing. Map out the PostgreSQL database schema for 
+storing Student Profiles, Topic Trees (prerequisite graphs), and FSRS Flashcard 
+parameters. 
+●​ Deliverables: A formal Project Document with the problem statement, feature list, 
+system architecture flowchart, and assigned team roles. 
+●​ How to ace the KPIs: 
+○​ Clarity of problem (5): Explicitly highlight the core issue: traditional 1-to-many 
+education leaves slower students behind and bores faster students. 
+○​ Feasible scope (5): Bound the project strictly. State: "For the MVP, we will limit 
+the knowledge base to a single subject (e.g., High School Physics) to ensure the 
+prerequisite dependency graph is highly accurate." 
+○​ Architecture understanding (5): Include a flowchart showing: Diagnostic Quiz 
+→ Learning Path Generation → Conversational Tutor → Spaced Repetition 
+Updates. 
+○​ Team roles defined (5): Assign clear ownership for the Frontend/Dashboards 
+(React), the Educational Algorithms (FSRS/Adaptive Quizzes), and the LLM/RAG 
+pipeline (LangChain/ChromaDB). 
+Day 2: Setup & The Core Knowledge Base (20 Marks) 
+Focus Area: Setup & Basic Pipeline 
+●​ Technical Tasks: Ingest your textbook content using LangChain document loaders. 
+Chunk, embed, and store the content in ChromaDB. Set up the basic React chat 
+interface and connect it to your FastAPI server. 
+●​ Deliverables: A running skeleton where a user can ask a factual question from the 
+curriculum, and the backend successfully retrieves the answer via RAG and prints it to 
+the screen. 
+●​ How to ace the KPIs: 
+○​ Code runs (5): The React app and FastAPI server run without CORS or 
+connection errors. 
+○​ API/LLM integration (5): Prove your RAG pipeline successfully extracts the 
+correct textbook chunk (e.g., the definition of Newton's Second Law). 
+○​ Repo + commits (5): All team members have pushed the base database 
+schemas, UI boilerplate, and RAG ingestion scripts. 
+○​ Live demo success (5): Ask the skeleton bot a factual curriculum question live 
+and show the evaluator the raw RAG retrieval output in the console. 
+Day 3: Diagnostic Assessment & Learning Paths (20 Marks) 
+Focus Area: Core Feature 
+●​ Technical Tasks: Build the diagnostic quiz engine. Prompt GPT-4o to generate 
+questions classified by Bloom's Taxonomy levels to map knowledge gaps. Implement the 
+topological sorting algorithm to generate a personalized roadmap based on prerequisite 
+dependencies (e.g., you must master "Velocity" before learning "Acceleration"). 
+●​ Deliverables: The core adaptive logic is functional. A new student can take a 5-question 
+diagnostic, and the system outputs a personalized, ordered topic roadmap in JSON 
+format. 
+●​ How to ace the KPIs: 
+○​ Core feature implementation (8): The learning path accurately identifies weak 
+areas and orders the required remedial topics logically. 
+○​ Real data usage (4): Use a real, structured curriculum syllabus for your topic 
+tree rather than just making up broad categories. 
+○​ Test cases (4): Have specific test cases ready: purposefully fail all the 
+"Kinematics" questions on the diagnostic to prove the system prioritizes that topic 
+in the generated learning path. 
+○​ Progress vs plan (4): The diagnostic engine perfectly matches the Day 1 
+architecture constraints. 
+Day 4: Conversational Tutor & Adaptive Quizzes (20 Marks) 
+Focus Area: Integration & Stability 
+●​ Technical Tasks: Integrate LangChain ConversationBufferMemory. Write the dynamic 
+system prompt that instructs the LLM to explain concepts using analogies based on the 
+student's stored interests (e.g., cricket, video games). Build the Adaptive Quiz engine 
+that adjusts difficulty dynamically based on performance (Item Response Theory). 
+●​ Deliverables: A fully working end-to-end tutoring session where a student can ask for an 
+explanation, receive a highly personalized analogy, and be tested on it immediately. 
+●​ How to ace the KPIs: 
+○​ End-to-end integration (8): Data flows seamlessly from the RAG retrieval, 
+through the "Analogy Prompting" layer, into the chat, and updates the student's 
+mastery score. 
+○​ Stability (no crashes) (4): Add robust JSON parsers (like Pydantic) to ensure 
+that when the LLM generates multiple-choice quiz questions, it never breaks your 
+frontend formatting. 
+○​ Output quality (4): The analogies make genuine logical sense and aren't forced. 
+○​ Debugging effort (4): Keep a log of how you tuned the LLM prompt to prevent it 
+from simply giving the student the answer when they ask for a "hint" during a 
+quiz. 
+Day 5: Spaced Repetition (FSRS) & Dashboards (10 Marks) 
+Focus Area: Polish & Demo Prep 
+●​ Technical Tasks: Integrate the py-fsrs library. Convert the day's learning sessions into 
+flashcards, and use the FSRS algorithm to calculate their next review date based on 
+difficulty and stability. Build the React progress dashboard (mastery levels, study 
+streaks) and the Parent/Teacher view. 
+●​ Deliverables: A visually polished, gamified learning platform and a compelling 
+presentation deck. 
+●​ How to ace the KPIs: 
+○​ UI clarity (3): The dashboards are clear and encouraging. The flashcard UI feels 
+snappy and responsive (like Anki or Quizlet). 
+○​ Demo readiness (3): The application is pre-loaded with a simulated student 
+profile representing 2 weeks of study, so the "Due for Review Today" flashcard 
+queue and the study streak charts are fully populated. 
+○​ Storytelling (2): Frame the project heavily around democratizing elite, 1-on-1 
+tutoring. Emphasize how spaced repetition ensures long-term retention rather 
+than just cramming for a test. 
+○​ Feature completeness (2): The personalized analogies, adaptive quizzes, 
+FSRS flashcards, and dashboards are all functioning together. 
+Day 6: Final Live Demo & Q&A Defense (10 Marks) 
+Focus Area: Final Demo 
+●​ Technical Tasks: Execute the live presentation. Ensure your database is cleanly reset 
+for the live diagnostic portion. 
+●​ Deliverables: A flawless live demo and a strong defense of your educational algorithms. 
+●​ How to ace the KPIs: 
+○​ Demo success (4): Start by setting the student's interest to "Cooking". Ask the 
+bot to explain a complex topic (e.g., "Recursion") and show the generated 
+cooking analogy. Then, complete a flashcard and show how the FSRS algorithm 
+schedules it for a future date. Have a backup video ready. 
+○​ Technical understanding (3): Be highly prepared to explain exactly why you 
+chose the FSRS algorithm over a basic Leitner System (Answer: FSRS 
+mathematically models memory retrievability and stability, resulting in 20-30% 
+fewer reviews for the same retention rate). 
+○​ Team participation (2): Split the demo. One person handles the RAG/LLM 
+Analogy explanation, another explains the FSRS math, and a third drives the live 
+React UI. 
+○​ Q&A handling (1): Be prepared to discuss "LLM Hallucinations." Explain that by 
+restricting the LLM to RAG over verified textbooks (and denying web search), you 
+drastically reduce the chance of the bot teaching a student factually incorrect 
+information. 
+ 

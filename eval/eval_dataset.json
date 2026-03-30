@@ -1,0 +1,74 @@
+[
+  {
+    "id": "q1",
+    "query": "What is selection sort and what is its time complexity?",
+    "expected_sources": ["Lecture 16 Selection Sort.pdf"],
+    "expected_keywords": ["selection sort", "time complexity", "O(n^2)", "minimum"]
+  },
+  {
+    "id": "q2",
+    "query": "Explain recursion with an example",
+    "expected_sources": ["Lecture 31 Learning Recursion The Best Way.pdf"],
+    "expected_keywords": ["recursion", "base case", "recursive", "call stack"]
+  },
+  {
+    "id": "q3",
+    "query": "What is the sliding window technique?",
+    "expected_sources": ["sliding window and two pointer.pdf"],
+    "expected_keywords": ["sliding window", "window", "subarray", "pointer"]
+  },
+  {
+    "id": "q4",
+    "query": "What are Python data types?",
+    "expected_sources": ["The Ultimate Python Handbook.pdf"],
+    "expected_keywords": ["int", "float", "string", "list", "data type"]
+  },
+  {
+    "id": "q5",
+    "query": "What is a two pointer technique?",
+    "expected_sources": ["sliding window and two pointer.pdf"],
+    "expected_keywords": ["two pointer", "left", "right", "pointer"]
+  },
+  {
+    "id": "q6",
+    "query": "Explain Python loops and how for loops work",
+    "expected_sources": ["The Ultimate Python Handbook.pdf"],
+    "expected_keywords": ["for", "loop", "while", "iteration", "range"]
+  },
+  {
+    "id": "q7",
+    "query": "What is the internship report format?",
+    "expected_sources": ["Internship Completion Report Format.pdf"],
+    "expected_keywords": ["internship", "report", "format", "completion"]
+  },
+  {
+    "id": "q8",
+    "query": "Explain bubble sort or comparison-based sorting",
+    "expected_sources": ["Lecture 16 Selection Sort.pdf", "DSA PRACTICE.pdf"],
+    "expected_keywords": ["sort", "comparison", "swap", "bubble"]
+  },
+  {
+    "id": "q9",
+    "query": "What is a linked list?",
+    "expected_sources": ["DSA PRACTICE.pdf", "DSA_Skeleton_Sheet.pdf"],
+    "expected_keywords": ["linked list", "node", "pointer", "next"]
+  },
+  {
+    "id": "q10",
+    "query": "How to define functions in Python?",
+    "expected_sources": ["The Ultimate Python Handbook.pdf"],
+    "expected_keywords": ["def", "function", "parameter", "return"]
+  },
+  {
+    "id": "q11",
+    "query": "What is NITI Aayog and what are its objectives?",
+    "expected_sources": ["NITI AAYOG 2026 MARCH.pdf"],
+    "expected_keywords": ["NITI", "Aayog", "policy", "government", "India"]
+  },
+  {
+    "id": "q12",
+    "query": "Explain Python exception handling with try catch",
+    "expected_sources": ["The Ultimate Python Handbook.pdf"],
+    "expected_keywords": ["try", "except", "exception", "error", "handling"]
+  }
+]

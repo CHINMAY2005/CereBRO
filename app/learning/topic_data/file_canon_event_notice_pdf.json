@@ -1,0 +1,51 @@
+{
+  "subject": "CANON EVENT NOTICE.pdf",
+  "topics": [
+    {
+      "name": "Introduction to Photography Club",
+      "prerequisites": [],
+      "bloom_level": 1,
+      "description": "Understanding the basics of the Photography Club at C.V. Raman Global University."
+    },
+    {
+      "name": "Canon Event 2026 Overview",
+      "prerequisites": [
+        "Introduction to Photography Club"
+      ],
+      "bloom_level": 2,
+      "description": "Learning about the Canon Event 2026, its date, and its objectives."
+    },
+    {
+      "name": "Photography Techniques and Canon Cameras",
+      "prerequisites": [
+        "Canon Event 2026 Overview"
+      ],
+      "bloom_level": 3,
+      "description": "Applying knowledge of photography techniques and Canon cameras and lenses."
+    },
+    {
+      "name": "Event Participation and Registration",
+      "prerequisites": [
+        "Photography Techniques and Canon Cameras"
+      ],
+      "bloom_level": 4,
+      "description": "Analyzing the process of event participation, registration, and contact details."
+    },
+    {
+      "name": "Showcasing Photographic Talent",
+      "prerequisites": [
+        "Event Participation and Registration"
+      ],
+      "bloom_level": 5,
+      "description": "Evaluating the opportunities for showcasing photographic talent and winning awards."
+    },
+    {
+      "name": "Hands-on Experience and Learning",
+      "prerequisites": [
+        "Showcasing Photographic Talent"
+      ],
+      "bloom_level": 6,
+      "description": "Creating a personalized learning plan for hands-on experience and enhancing photography skills."
+    }
+  ]
+}

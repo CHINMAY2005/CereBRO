@@ -1,0 +1,61 @@
+{
+  "subject": "NITI AAYOG 2026 MARCH.pdf",
+  "topics": [
+    {
+      "name": "Introduction to NITI Aayog Internship",
+      "prerequisites": [],
+      "bloom_level": 1,
+      "description": "Understanding the basics of NITI Aayog internship program."
+    },
+    {
+      "name": "Application Process for NITI Aayog Internship",
+      "prerequisites": [
+        "Introduction to NITI Aayog Internship"
+      ],
+      "bloom_level": 2,
+      "description": "Learning the steps involved in applying for the NITI Aayog internship."
+    },
+    {
+      "name": "Educational Qualifications and Requirements",
+      "prerequisites": [
+        "Introduction to NITI Aayog Internship"
+      ],
+      "bloom_level": 1,
+      "description": "Identifying the necessary educational qualifications for the internship."
+    },
+    {
+      "name": "Area of Interest and Skill Development",
+      "prerequisites": [
+        "Introduction to NITI Aayog Internship"
+      ],
+      "bloom_level": 3,
+      "description": "Analyzing the area of interest and skill development opportunities in the internship."
+    },
+    {
+      "name": "Resume Building and Upload Process",
+      "prerequisites": [
+        "Application Process for NITI Aayog Internship"
+      ],
+      "bloom_level": 4,
+      "description": "Creating an effective resume and understanding the upload process."
+    },
+    {
+      "name": "Declaration and Undertaking for Internship",
+      "prerequisites": [
+        "Application Process for NITI Aayog Internship"
+      ],
+      "bloom_level": 5,
+      "description": "Evaluating the importance of declaration and undertaking for the internship program."
+    },
+    {
+      "name": "Finalizing the Application and Submission",
+      "prerequisites": [
+        "Introduction to NITI Aayog Internship",
+        "Application Process for NITI Aayog Internship",
+        "Resume Building and Upload Process"
+      ],
+      "bloom_level": 6,
+      "description": "Creating a complete application and submitting it for the NITI Aayog internship."
+    }
+  ]
+}

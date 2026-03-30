@@ -1,0 +1,85 @@
+{
+  "subject": "DSA PRACTICE",
+  "topics": [
+    {
+      "name": "Pattern: Two Pointers",
+      "prerequisites": [],
+      "bloom_level": 3,
+      "description": "Learn to solve problems using two pointers technique"
+    },
+    {
+      "name": "Pattern: Fast & Slow Pointers",
+      "prerequisites": [
+        "Pattern: Two Pointers"
+      ],
+      "bloom_level": 4,
+      "description": "Master fast and slow pointers for linked list problems"
+    },
+    {
+      "name": "Pattern: Sliding Window",
+      "prerequisites": [
+        "Pattern: Two Pointers"
+      ],
+      "bloom_level": 4,
+      "description": "Understand sliding window technique for array and string problems"
+    },
+    {
+      "name": "Pattern: Merge Intervals",
+      "prerequisites": [
+        "Pattern: Two Pointers"
+      ],
+      "bloom_level": 4,
+      "description": "Solve interval merging problems using this pattern"
+    },
+    {
+      "name": "Graphs and Tree Traversal",
+      "prerequisites": [
+        "Pattern: Fast & Slow Pointers",
+        "Pattern: Sliding Window"
+      ],
+      "bloom_level": 5,
+      "description": "Learn graph traversal and tree traversal techniques"
+    },
+    {
+      "name": "Dynamic Programming and Greedy Algorithms",
+      "prerequisites": [
+        "Pattern: Merge Intervals",
+        "Graphs and Tree Traversal"
+      ],
+      "bloom_level": 6,
+      "description": "Master dynamic programming and greedy algorithm techniques"
+    },
+    {
+      "name": "Backtracking and Bit Manipulation",
+      "prerequisites": [
+        "Dynamic Programming and Greedy Algorithms"
+      ],
+      "bloom_level": 6,
+      "description": "Learn backtracking and bit manipulation techniques"
+    },
+    {
+      "name": "Advanced Data Structures",
+      "prerequisites": [
+        "Backtracking and Bit Manipulation"
+      ],
+      "bloom_level": 6,
+      "description": "Study advanced data structures like Trie, Heap, and Union Find"
+    },
+    {
+      "name": "System Design and Multi-Threading",
+      "prerequisites": [
+        "Advanced Data Structures"
+      ],
+      "bloom_level": 6,
+      "description": "Learn system design and multi-threading concepts"
+    },
+    {
+      "name": "Practice and Revision",
+      "prerequisites": [
+        "System Design and Multi-Threading"
+      ],
+      "bloom_level": 6,
+      "description": "Practice and revise all concepts learned"
+    }
+  ]
+}

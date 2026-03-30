@@ -1,0 +1,68 @@
+{
+  "subject": "The Ultimate Python Handbook",
+  "topics": [
+    {
+      "name": "Introduction to Python",
+      "prerequisites": [],
+      "bloom_level": 1,
+      "description": "Understand the basics of Python and its features."
+    },
+    {
+      "name": "Modules, Comments, and pip",
+      "prerequisites": [
+        "Introduction to Python"
+      ],
+      "bloom_level": 2,
+      "description": "Learn about Python modules, comments, and package installation using pip."
+    },
+    {
+      "name": "Variables and Data Types",
+      "prerequisites": [
+        "Introduction to Python"
+      ],
+      "bloom_level": 2,
+      "description": "Understand the different data types in Python and how to declare variables."
+    },
+    {
+      "name": "Strings and String Operations",
+      "prerequisites": [
+        "Variables and Data Types"
+      ],
+      "bloom_level": 3,
+      "description": "Learn about string manipulation and common string operations in Python."
+    },
+    {
+      "name": "Lists, Tuples, and Sets",
+      "prerequisites": [
+        "Variables and Data Types"
+      ],
+      "bloom_level": 3,
+      "description": "Understand the differences between lists, tuples, and sets in Python."
+    },
+    {
+      "name": "Control Structures and Conditional Statements",
+      "prerequisites": [
+        "Variables and Data Types",
+        "Lists, Tuples, and Sets"
+      ],
+      "bloom_level": 4,
+      "description": "Learn about if-else statements, loops, and conditional expressions in Python."
+    },
+    {
+      "name": "Functions and Recursion",
+      "prerequisites": [
+        "Control Structures and Conditional Statements"
+      ],
+      "bloom_level": 5,
+      "description": "Understand how to define and use functions, including recursive functions, in Python."
+    },
+    {
+      "name": "Practice and Project Development",
+      "prerequisites": [
+        "Functions and Recursion"
+      ],
+      "bloom_level": 6,
+      "description": "Apply knowledge by working on projects and practicing Python programming."
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "subject": "High School Physics",
+  "topics": [
+    {"name": "Units & Measurements", "prerequisites": [], "bloom_level": 1, "description": "Basic SI units and dimensional analysis."},
+    {"name": "Vectors", "prerequisites": ["Units & Measurements"], "bloom_level": 2, "description": "Vector addition, subtraction, and resolution."},
+    {"name": "Kinematics", "prerequisites": ["Vectors"], "bloom_level": 2, "description": "Motion in 1D and 2D. Equations of motion."},
+    {"name": "Newton's Laws", "prerequisites": ["Kinematics"], "bloom_level": 3, "description": "Forces, inertia, and 3 laws of motion."},
+    {"name": "Work, Energy & Power", "prerequisites": ["Newton's Laws"], "bloom_level": 3, "description": "Work-energy theorem, conservation of energy."},
+    {"name": "Momentum", "prerequisites": ["Newton's Laws"], "bloom_level": 3, "description": "Impulse, linear momentum, collisions."},
+    {"name": "Circular Motion", "prerequisites": ["Kinematics", "Newton's Laws"], "bloom_level": 4, "description": "Uniform circular motion, centripetal force."},
+    {"name": "Gravitation", "prerequisites": ["Circular Motion"], "bloom_level": 4, "description": "Universal law of gravitation, planetary motion."}
+  ]
+}

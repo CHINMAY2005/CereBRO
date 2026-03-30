@@ -1,0 +1,67 @@
+{
+  "subject": "High School Physics",
+  "topics": [
+    {
+      "name": "Introduction to Physics",
+      "prerequisites": [],
+      "bloom_level": 1,
+      "description": "Basic overview of physics and its branches."
+    },
+    {
+      "name": "Kinematics",
+      "prerequisites": [
+        "Introduction to Physics"
+      ],
+      "bloom_level": 2,
+      "description": "Study of motion in terms of displacement, velocity, and acceleration."
+    },
+    {
+      "name": "Dynamics",
+      "prerequisites": [
+        "Kinematics"
+      ],
+      "bloom_level": 3,
+      "description": "Study of forces and their effects on motion."
+    },
+    {
+      "name": "Energy and Work",
+      "prerequisites": [
+        "Dynamics"
+      ],
+      "bloom_level": 3,
+      "description": "Understanding of energy types and work done by forces."
+    },
+    {
+      "name": "Momentum and Collisions",
+      "prerequisites": [
+        "Energy and Work"
+      ],
+      "bloom_level": 4,
+      "description": "Analysis of momentum conservation and collision types."
+    },
+    {
+      "name": "Rotational Motion and Gravity",
+      "prerequisites": [
+        "Momentum and Collisions"
+      ],
+      "bloom_level": 4,
+      "description": "Study of rotational kinematics, dynamics, and gravitational forces."
+    },
+    {
+      "name": "Waves and Optics",
+      "prerequisites": [
+        "Rotational Motion and Gravity"
+      ],
+      "bloom_level": 5,
+      "description": "Introduction to wave types, properties, and optical phenomena."
+    },
+    {
+      "name": "Electromagnetism",
+      "prerequisites": [
+        "Waves and Optics"
+      ],
+      "bloom_level": 6,
+      "description": "In-depth study of electric and magnetic fields, forces, and applications."
+    }
+  ]
+}

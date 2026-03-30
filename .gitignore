@@ -1,0 +1,64 @@
+# Environments
+.env
+venv/
+.venv/
+env/
+ENV/
+env.bak/
+venv.bak/
+
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Pytest / Coverage
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Local databases
+chroma_db/
+cerebro.db
+*.db
+
+# Node.js dependencies (web-ui)
+node_modules/
+.next/
+dist/
+test-results/
+
+# Log files
+logs/
+*.log
+
+# C C++ build files
+build/
+*.so
+*.o
+*.obj
+
+# Temp files
+temp_uploads/
+eval_output.txt
+pytest_out.txt
+pytest_out2.txt
+search_out.txt
+*.bak
+*.tmp
+
+# Operating system files
+.DS_Store
+Thumbs.db
+
+# IDE / Editor folders
+.vscode/
+.idea/
+
+# Documents & Misc cache
+documents/
+chat_sessions/
+experiments/
+old/
+sample.pdf
+Nexus_AI_Presentation.pptx

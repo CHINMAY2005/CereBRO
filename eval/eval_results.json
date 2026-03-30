@@ -1,0 +1,209 @@
+{
+  "total_queries": 12,
+  "queries_with_hits": 4,
+  "hit_rate": 0.3333,
+  "avg_precision_at_k": 0.3333,
+  "avg_recall_at_k": 0.3333,
+  "mean_reciprocal_rank": 0.3333,
+  "avg_keyword_hit_rate": 0.3625,
+  "avg_latency_ms": 3479.4,
+  "config": {
+    "top_k": 5,
+    "rerank_top_k": 3,
+    "doc_count": 175
+  },
+  "per_query": [
+    {
+      "id": "q1",
+      "query": "What is selection sort and what is its time complexity?",
+      "precision_at_k": 0.0,
+      "recall_at_k": 0.0,
+      "reciprocal_rank": 0.0,
+      "keyword_hit_rate": 0.0,
+      "latency_ms": 31828.2,
+      "retrieved_count": 3,
+      "relevant_count": 0,
+      "retrieved_sources": [
+        "The Ultimate Python Handbook.pdf",
+        "The Ultimate Python Handbook.pdf",
+        "The Ultimate Python Handbook.pdf"
+      ]
+    },
+    {
+      "id": "q2",
+      "query": "Explain recursion with an example",
+      "precision_at_k": 0.0,
+      "recall_at_k": 0.0,
+      "reciprocal_rank": 0.0,
+      "keyword_hit_rate": 0.25,
+      "latency_ms": 761.8,
+      "retrieved_count": 3,
+      "relevant_count": 0,
+      "retrieved_sources": [
+        "The Ultimate Python Handbook.pdf",
+        "The Ultimate Python Handbook.pdf",
+        "The Ultimate Python Handbook.pdf"
+      ]
+    },
+    {
+      "id": "q3",
+      "query": "What is the sliding window technique?",
+      "precision_at_k": 0.0,
+      "recall_at_k": 0.0,
+      "reciprocal_rank": 0.0,
+      "keyword_hit_rate": 0.0,
+      "latency_ms": 903.5,
+      "retrieved_count": 3,
+      "relevant_count": 0,
+      "retrieved_sources": [
+        "The Ultimate Python Handbook.pdf",
+        "The Ultimate Python Handbook.pdf",
+        "The Ultimate Python Handbook.pdf"
+      ]
+    },
+    {
+      "id": "q4",
+      "query": "What are Python data types?",
+      "precision_at_k": 1.0,
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0,
+      "keyword_hit_rate": 0.8,
+      "latency_ms": 742.5,
+      "retrieved_count": 3,
+      "relevant_count": 3,
+      "retrieved_sources": [
+        "The Ultimate Python Handbook.pdf",
+        "The Ultimate Python Handbook.pdf",
+        "The Ultimate Python Handbook.pdf"
+      ]
+    },
+    {
+      "id": "q5",
+      "query": "What is a two pointer technique?",
+      "precision_at_k": 0.0,
+      "recall_at_k": 0.0,
+      "reciprocal_rank": 0.0,
+      "keyword_hit_rate": 0.0,
+      "latency_ms": 823.8,
+      "retrieved_count": 3,
+      "relevant_count": 0,
+      "retrieved_sources": [
+        "The Ultimate Python Handbook.pdf",
+        "The Ultimate Python Handbook.pdf",
+        "The Ultimate Python Handbook.pdf"
+      ]
+    },
+    {
+      "id": "q6",
+      "query": "Explain Python loops and how for loops work",
+      "precision_at_k": 1.0,
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0,
+      "keyword_hit_rate": 1.0,
+      "latency_ms": 998.9,
+      "retrieved_count": 3,
+      "relevant_count": 3,
+      "retrieved_sources": [
+        "The Ultimate Python Handbook.pdf",
+        "The Ultimate Python Handbook.pdf",
+        "The Ultimate Python Handbook.pdf"
+      ]
+    },
+    {
+      "id": "q7",
+      "query": "What is the internship report format?",
+      "precision_at_k": 0.0,
+      "recall_at_k": 0.0,
+      "reciprocal_rank": 0.0,
+      "keyword_hit_rate": 0.25,
+      "latency_ms": 1024.8,
+      "retrieved_count": 3,
+      "relevant_count": 0,
+      "retrieved_sources": [
+        "The Ultimate Python Handbook.pdf",
+        "The Ultimate Python Handbook.pdf",
+        "The Ultimate Python Handbook.pdf"
+      ]
+    },
+    {
+      "id": "q8",
+      "query": "Explain bubble sort or comparison-based sorting",
+      "precision_at_k": 0.0,
+      "recall_at_k": 0.0,
+      "reciprocal_rank": 0.0,
+      "keyword_hit_rate": 0.5,
+      "latency_ms": 987.6,
+      "retrieved_count": 3,
+      "relevant_count": 0,
+      "retrieved_sources": [
+        "The Ultimate Python Handbook.pdf",
+        "The Ultimate Python Handbook.pdf",
+        "The Ultimate Python Handbook.pdf"
+      ]
+    },
+    {
+      "id": "q9",
+      "query": "What is a linked list?",
+      "precision_at_k": 0.0,
+      "recall_at_k": 0.0,
+      "reciprocal_rank": 0.0,
+      "keyword_hit_rate": 0.0,
+      "latency_ms": 870.8,
+      "retrieved_count": 3,
+      "relevant_count": 0,
+      "retrieved_sources": [
+        "The Ultimate Python Handbook.pdf",
+        "The Ultimate Python Handbook.pdf",
+        "The Ultimate Python Handbook.pdf"
+      ]
+    },
+    {
+      "id": "q10",
+      "query": "How to define functions in Python?",
+      "precision_at_k": 1.0,
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0,
+      "keyword_hit_rate": 0.75,
+      "latency_ms": 1051.5,
+      "retrieved_count": 3,
+      "relevant_count": 3,
+      "retrieved_sources": [
+        "The Ultimate Python Handbook.pdf",
+        "The Ultimate Python Handbook.pdf",
+        "The Ultimate Python Handbook.pdf"
+      ]
+    },
+    {
+      "id": "q11",
+      "query": "What is NITI Aayog and what are its objectives?",
+      "precision_at_k": 0.0,
+      "recall_at_k": 0.0,
+      "reciprocal_rank": 0.0,
+      "keyword_hit_rate": 0.0,
+      "latency_ms": 1018.1,
+      "retrieved_count": 3,
+      "relevant_count": 0,
+      "retrieved_sources": [
+        "The Ultimate Python Handbook.pdf",
+        "The Ultimate Python Handbook.pdf",
+        "The Ultimate Python Handbook.pdf"
+      ]
+    },
+    {
+      "id": "q12",
+      "query": "Explain Python exception handling with try catch",
+      "precision_at_k": 1.0,
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0,
+      "keyword_hit_rate": 0.8,
+      "latency_ms": 741.3,
+      "retrieved_count": 3,
+      "relevant_count": 3,
+      "retrieved_sources": [
+        "The Ultimate Python Handbook.pdf",
+        "The Ultimate Python Handbook.pdf",
+        "The Ultimate Python Handbook.pdf"
+      ]
+    }
+  ]
+}

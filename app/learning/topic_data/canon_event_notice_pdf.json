@@ -1,0 +1,51 @@
+{
+  "subject": "CANON EVENT NOTICE.pdf",
+  "topics": [
+    {
+      "name": "Introduction to Canon Event Notice",
+      "prerequisites": [],
+      "bloom_level": 1,
+      "description": "Understanding the basics of Canon Event Notice."
+    },
+    {
+      "name": "Understanding Event Notice Purpose",
+      "prerequisites": [
+        "Introduction to Canon Event Notice"
+      ],
+      "bloom_level": 2,
+      "description": "Recognizing the purpose and importance of event notices."
+    },
+    {
+      "name": "Canon Event Notice Structure",
+      "prerequisites": [
+        "Understanding Event Notice Purpose"
+      ],
+      "bloom_level": 3,
+      "description": "Analyzing the components and structure of a Canon Event Notice."
+    },
+    {
+      "name": "Creating a Canon Event Notice",
+      "prerequisites": [
+        "Canon Event Notice Structure"
+      ],
+      "bloom_level": 4,
+      "description": "Applying knowledge to create a basic Canon Event Notice."
+    },
+    {
+      "name": "Customizing and Editing Event Notices",
+      "prerequisites": [
+        "Creating a Canon Event Notice"
+      ],
+      "bloom_level": 5,
+      "description": "Evaluating and modifying event notices for specific needs."
+    },
+    {
+      "name": "Advanced Event Notice Design and Distribution",
+      "prerequisites": [
+        "Customizing and Editing Event Notices"
+      ],
+      "bloom_level": 6,
+      "description": "Designing and distributing complex event notices for various audiences."
+    }
+  ]
+}

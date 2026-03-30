@@ -1,0 +1,82 @@
+Photo-based disease diagnosis: "Your tomato plant shows signs of early blight. Apply..."
+Localized weather forecasts with actionable farming advice
+Market price comparison across nearby mandis (markets)
+Government scheme finder based on farmer's profile (land size, crop, location)
+Multilingual support: Hindi, Tamil, Telugu, Kannada + English
+Voice message support for low-literacy users
+Tech Stack: WhatsApp Business API, Plant disease CNN (PlantVillage dataset), OpenWeatherMap API, Whisper
+for voice-to-text, GPT-4o with regional language support, MongoDB, FastAPI
+Reference Implementations
+Repository
+Description
+mandarwagh9/KisanAI
+Flask-based WhatsApp chatbot for farmers. Integrates
+Gemini AI, crop disease ID from photos, market prices,
+govt schemes, multilingual + voice support. Closest end-
+to-end reference.
+AHMEDSANA/Plant-Disease-Detection
+Full CNN pipeline on PlantVillage dataset (54,305 images,
+38 classes, 14 crops).
+MarkoArsenovic/DeepLearning_PlantDiseases
+Systematic comparison of ResNet, VGG, DenseNet,
+Inception for plant disease classification via transfer
+learning.
+Key Papers & Resources
+BMC Plant Biology 2024 -- Transfer learning benchmarks: ResNet50 98.2%, MobileNetV3 99.85%,
+InceptionV3 99.92% on PlantVillage
+NVIDIA Developer Blog 2024 -- UlangiziAI WhatsApp chatbot for farmers in Malawi
+Methodology
+1. WhatsApp Integration -- Meta Cloud API (or Twilio). Webhook server (FastAPI) for text, image, voice,
+location messages.
+2. Plant Disease CNN -- Transfer learning with MobileNetV2 on PlantVillage (54,305 images, 38 classes).
+Augmentation: rotation, flipping, color jitter. Export to TFLite for fast inference. Receive image ->
+preprocess (224x224) -> inference -> disease class + confidence.
+3. Disease-to-Recommendation Mapping -- Knowledge base mapping each disease to symptoms,
+causes, treatments (organic + chemical), prevention. LLM generates farmer-friendly explanations.
+4. Weather Integration -- OpenWeatherMap/IMD API. Location from WhatsApp. Generate advice:
+irrigation, planting windows, pest risk.
+5. Market Prices -- Integrate Agmarknet/eNAM API for mandi prices. Price trends and best nearby
+markets.
+6. Government Schemes -- RAG over scheme documents. Retrieve based on farmer's crop, location, land
+size.
+7. Multilingual -- Language detection + Whisper (97+ languages) for voice -> IndicTrans2 for Indian
+languages -> respond in detected language.
+Category C: Computer Vision & Deep Learning (Projects 16-30)
+Project 16: AI-Powered Personalized Learning Companion
+Problem Statement One-size-fits-all education fails students with different learning speeds, styles and
+knowledge gaps. Build a chatbot-based learning companion that: assesses a student's current knowledge level
+through diagnostic conversations, creates personalized learning paths, explains concepts using analogies
+tailored to the student's interests, generates practice problems at the right difficulty, and tracks mastery using
+spaced repetition.
+Expected Output
+Conversational tutor: "Explain recursion using cricket analogies" (adapts to student interests)
+Diagnostic assessment that maps knowledge gaps in a topic tree
+Personalized daily learning plan with estimated time commitments
+Adaptive quizzes: difficulty adjusts based on performance (Item Response Theory)
+Spaced repetition flashcards auto-generated from learning sessions
+Progress dashboard: mastery levels per topic, study streaks, time spent
+Parent/teacher view with student progress summary
+Tech Stack: RAG over textbook content, GPT-4o, LangChain memory, spaCy for concept extraction, React
+frontend, PostgreSQL, Redis for session management
+Reference Implementations
+Repository
+Description
+HKUDS/DeepTutor
+Open-source AI learning assistant from HKU. Multi-agent
+architecture + advanced RAG. Personalized Q&A, intelligent
+quiz creation, knowledge simplification.
+open-spaced-repetition/py-fsrs
+Official Python implementation of FSRS (Free Spaced Repetition
+Scheduler). Models difficulty, stability, retrievability.
+AlaGrine/RAG_chatabot_with_Langchain
+RAG chatbot supporting GPT-3.5/4, Gemini, Mistral. Multi-
+format document upload + conversation memory.
+Key Papers & Resources
+PeerJ CS 2025 -- "LPITutor: LLM-based Personalized Intelligent Tutoring System using RAG and Prompt
+Engineering"
+Open Spaced Repetition -- FSRS algorithm documentation
+Methodology
+1. Knowledge Base (RAG) -- Ingest textbooks via LangChain loaders. Chunk (~500-1000 tokens), embed,
+store in ChromaDB.
+2. Student Knowledge Assessment -- Diagnostic quiz using LLM-generated questions classified by
+Bloom's Taxonomy levels. Build student profile (topics mastered, weak areas, confidence scores).

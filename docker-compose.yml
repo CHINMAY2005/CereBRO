@@ -1,0 +1,37 @@
+version: "3.8"
+
+services:
+  # ── FastAPI Backend ──────────────────────────────────────────────────────
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "8000:8000"
+      - "3000:3000"
+    env_file:
+      - .env
+    volumes:
+      - ./chroma_db:/app/chroma_db        # Persist vector store
+      - ./documents:/app/documents        # Persist uploaded docs
+      - ./chat_sessions:/app/chat_sessions # Persist conversation history
+      - ./logs:/app/logs                   # Persist logs
+    restart: unless-stopped
+    environment:
+      - CHROMA_PATH=/app/chroma_db
+      - LOG_FILE=/app/logs/assistant.log
+
+  # ── Ollama (optional — for local LLM fallback) ──────────────────────────
+  # Uncomment below if you want Ollama running inside Docker too.
+  # Otherwise, point OLLAMA_BASE_URL to your host's Ollama instance.
+  #
+  # ollama:
+  #   image: ollama/ollama:latest
+  #   ports:
+  #     - "11434:11434"
+  #   volumes:
+  #     - ollama_data:/root/.ollama
+  #   restart: unless-stopped
+
+# volumes:
+#   ollama_data:

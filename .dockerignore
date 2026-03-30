@@ -1,0 +1,15 @@
+# Docker
+.env
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.idea/
+.vscode/
+node_modules/
+.next/
+chroma_db/
+logs/
+*.log
+old/
+experiments/

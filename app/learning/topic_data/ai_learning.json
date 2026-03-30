@@ -1,0 +1,61 @@
+{
+  "subject": "AI Learning",
+  "topics": [
+    {
+      "name": "Introduction to AI",
+      "prerequisites": [],
+      "bloom_level": 1,
+      "description": "Basic concepts and definitions of Artificial Intelligence."
+    },
+    {
+      "name": "Machine Learning Fundamentals",
+      "prerequisites": [
+        "Introduction to AI"
+      ],
+      "bloom_level": 2,
+      "description": "Understanding machine learning types and basic algorithms."
+    },
+    {
+      "name": "Deep Learning Basics",
+      "prerequisites": [
+        "Machine Learning Fundamentals"
+      ],
+      "bloom_level": 3,
+      "description": "Introduction to neural networks and deep learning frameworks."
+    },
+    {
+      "name": "Natural Language Processing",
+      "prerequisites": [
+        "Deep Learning Basics"
+      ],
+      "bloom_level": 4,
+      "description": "Applying AI to process and understand human language."
+    },
+    {
+      "name": "Computer Vision",
+      "prerequisites": [
+        "Deep Learning Basics"
+      ],
+      "bloom_level": 4,
+      "description": "Using AI for image and video processing and analysis."
+    },
+    {
+      "name": "Reinforcement Learning",
+      "prerequisites": [
+        "Machine Learning Fundamentals"
+      ],
+      "bloom_level": 5,
+      "description": "Training agents to make decisions in complex environments."
+    },
+    {
+      "name": "Advanced AI Applications",
+      "prerequisites": [
+        "Natural Language Processing",
+        "Computer Vision",
+        "Reinforcement Learning"
+      ],
+      "bloom_level": 6,
+      "description": "Designing and developing real-world AI solutions."
+    }
+  ]
+}

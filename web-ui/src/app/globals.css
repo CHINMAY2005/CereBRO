@@ -1,0 +1,103 @@
+@import "tailwindcss";
+@plugin "@tailwindcss/typography";
+
+@theme {
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+  --font-serif: var(--font-merriweather), Georgia, "Times New Roman", serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+
+  /* Warm Study Aura — Deep Background */
+  --color-study-950: #0B1120;   /* Deepest navy */
+  --color-study-900: #0F1623;   /* Primary background */
+  --color-study-800: #162032;   /* Elevated surface */
+  --color-study-700: #1E2A42;   /* Card hover */
+
+  /* Warm Amber/Gold Accents */
+  --color-amber-glow: #F5A623;
+  --color-amber-bright: #FFCB57;
+  --color-amber-soft: #FFE4A0;
+
+  /* Sage / Study Green */
+  --color-sage: #7CB98B;
+  --color-sage-bright: #A3D9A5;
+  --color-sage-deep: #4A8B5C;
+
+  /* Soft Lavender */
+  --color-lavender: #A78BFA;
+  --color-lavender-soft: #C4B5FD;
+
+  /* Warm Tinted Surfaces */
+  --color-warm-100: rgba(255, 248, 235, 0.03);
+  --color-warm-200: rgba(255, 248, 235, 0.05);
+  --color-warm-300: rgba(255, 248, 235, 0.08);
+
+  /* Borders */
+  --color-warm-border: rgba(255, 248, 235, 0.08);
+  --color-warm-border-strong: rgba(255, 248, 235, 0.15);
+
+  /* Legacy aliases — prevents build errors in components not yet migrated */
+  --color-electric-blue: #F5A623;
+  --color-electric-purple: #A78BFA;
+  --color-deep-indigo: #7CB98B;
+  --color-space-900: #0F1623;
+  --color-space-800: #162032;
+  --color-space-700: #1E2A42;
+  --color-glass-100: rgba(255, 248, 235, 0.03);
+  --color-glass-200: rgba(255, 248, 235, 0.05);
+  --color-glass-300: rgba(255, 248, 235, 0.08);
+  --color-glass-border: rgba(255, 248, 235, 0.08);
+  --color-glass-border-strong: rgba(255, 248, 235, 0.15);
+  --color-electric-indigo: #F5A623;
+}
+
+:root {
+  --background: #0F1623;
+  --foreground: #F5F0E8;
+}
+
+body {
+  background-color: var(--background);
+  background-image: radial-gradient(ellipse at top center, #1a2540 0%, #0F1623 60%, #0B1120 100%);
+  background-attachment: fixed;
+  color: var(--foreground);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow: hidden;
+}
+
+/* Hide scrollbar globally on html/body to prevent blank right-edge strip */
+html::-webkit-scrollbar,
+body::-webkit-scrollbar {
+  display: none;
+}
+html, body {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Study Aura Utilities */
+@layer utilities {
+  .glass-panel {
+    @apply bg-warm-100 backdrop-blur-xl border border-warm-border shadow-[0_8px_32px_rgba(0,0,0,0.25)] rounded-2xl;
+  }
+
+  .glass-button {
+    @apply bg-warm-200 backdrop-blur-lg border border-warm-border hover:bg-warm-300 hover:border-warm-border-strong transition-all duration-300 shadow-[0_4px_16px_rgba(0,0,0,0.15)];
+  }
+
+  .text-gradient {
+    @apply bg-clip-text text-transparent bg-gradient-to-r from-amber-glow via-amber-bright to-sage;
+  }
+
+  .scrollbar-hide::-webkit-scrollbar {
+    display: none;
+  }
+  .scrollbar-hide {
+    -ms-overflow-style: none; /* IE and Edge */
+    scrollbar-width: none; /* Firefox */
+  }
+}
