@@ -32,7 +32,7 @@ export default function FlashcardView() {
   const [generating, setGenerating] = useState(false);
 
   useEffect(() => {
-    fetch("http://localhost:8000/documents")
+    fetch("http://127.0.0.1:8000/documents")
       .then((res) => res.json())
       .then((data) => setDocuments(data.documents || []))
       .catch((err) => console.error("Failed to fetch documents:", err));
@@ -45,7 +45,7 @@ export default function FlashcardView() {
   const fetchDueCards = async () => {
     setLoading(true);
     try {
-      const url = selectedDoc ? `http://localhost:8000/flashcards/due?filename=${encodeURIComponent(selectedDoc)}` : "http://localhost:8000/flashcards/due";
+      const url = selectedDoc ? `http://127.0.0.1:8000/flashcards/due?filename=${encodeURIComponent(selectedDoc)}` : "http://127.0.0.1:8000/flashcards/due";
       const res = await fetch(url);
       const data = await res.json();
       setCards(data.cards || []);
@@ -62,8 +62,12 @@ export default function FlashcardView() {
     if (!selectedDoc) return;
     setGenerating(true);
     try {
-      const res = await fetch(`http://localhost:8000/flashcards/generate?filename=${encodeURIComponent(selectedDoc)}`, {
-        method: "POST"
+      const res = await fetch(`http://127.0.0.1:8000/flashcards/generate?filename=${encodeURIComponent(selectedDoc)}`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({})
       });
       if (res.ok) {
         await fetchDueCards();
@@ -81,7 +85,7 @@ export default function FlashcardView() {
 
     setReviewingId(card.id);
     try {
-      await fetch("http://localhost:8000/flashcards/review", {
+      await fetch("http://127.0.0.1:8000/flashcards/review", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ id: card.id, rating }),

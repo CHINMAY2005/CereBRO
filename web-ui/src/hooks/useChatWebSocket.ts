@@ -97,7 +97,7 @@ export function useChatWebSocket() {
 
   const loadSession = useCallback(async (id: string) => {
     try {
-      const res = await fetch(`http://localhost:8000/sessions/${id}`);
+      const res = await fetch(`http://127.0.0.1:8000/sessions/${id}`);
       if (res.ok) {
         const data = await res.json();
         const loadedMessages = (data.messages || []).map((m: any, index: number) => ({

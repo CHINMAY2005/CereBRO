@@ -30,7 +30,7 @@ export default function HistoryModal({ isOpen, onClose, onSelectSession }: Histo
     const fetchSessions = async () => {
       setIsLoading(true);
       try {
-        const res = await fetch("http://localhost:8000/sessions");
+        const res = await fetch("http://127.0.0.1:8000/sessions");
         const data = await res.json();
         if (mounted) setSessions(data.sessions || []);
       } catch (error) {
@@ -55,7 +55,7 @@ export default function HistoryModal({ isOpen, onClose, onSelectSession }: Histo
     
     setIsDeleting(sessionId);
     try {
-      const res = await fetch(`http://localhost:8000/sessions/${sessionId}`, {
+      const res = await fetch(`http://127.0.0.1:8000/sessions/${sessionId}`, {
         method: "DELETE"
       });
       if (res.ok) {
@@ -85,7 +85,7 @@ export default function HistoryModal({ isOpen, onClose, onSelectSession }: Histo
     }
 
     try {
-      const res = await fetch(`http://localhost:8000/sessions/${sessionId}`, {
+      const res = await fetch(`http://127.0.0.1:8000/sessions/${sessionId}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ title: editTitle.trim() })

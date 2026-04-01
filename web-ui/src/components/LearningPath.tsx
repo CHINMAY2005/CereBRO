@@ -58,7 +58,7 @@ export default function LearningPath({ onTopicSelect }: LearningPathProps) {
   const [selectedDoc, setSelectedDoc] = useState<string>("");
 
   useEffect(() => {
-    fetch("http://localhost:8000/documents")
+    fetch("http://127.0.0.1:8000/documents")
       .then((res) => res.json())
       .then((data) => setDocuments(data.documents || []))
       .catch((err) => console.error("Failed to fetch documents:", err));
@@ -68,7 +68,7 @@ export default function LearningPath({ onTopicSelect }: LearningPathProps) {
     const fetchPath = async () => {
       setLoading(true);
       try {
-        const url = selectedDoc ? `http://localhost:8000/learning-path?filename=${encodeURIComponent(selectedDoc)}` : "http://localhost:8000/learning-path";
+        const url = selectedDoc ? `http://127.0.0.1:8000/learning-path?filename=${encodeURIComponent(selectedDoc)}` : "http://127.0.0.1:8000/learning-path";
         const res = await fetch(url);
         const d = await res.json();
         setData(d);

@@ -178,7 +178,7 @@ async def get_student_profile(db: Session = Depends(get_db)):
     }
 
 @app.post("/diagnostic/start")
-async def start_diagnostic(filename: str = None, db: Session = Depends(get_db)):
+async def start_diagnostic(filename: str | None = None, db: Session = Depends(get_db)):
     from app.learning.diagnostic import generate_diagnostic_quiz
     from app.learning.curriculum_generator import generate_curriculum, generate_curriculum_from_document
     
@@ -193,7 +193,7 @@ async def start_diagnostic(filename: str = None, db: Session = Depends(get_db)):
     return quiz
 
 @app.post("/diagnostic/submit")
-async def submit_diagnostic(request: Request, filename: str = None, db: Session = Depends(get_db)):
+async def submit_diagnostic(request: Request, filename: str | None = None, db: Session = Depends(get_db)):
     from app.learning.diagnostic import analyze_diagnostic_results
     from app.learning.curriculum_generator import generate_curriculum, generate_curriculum_from_document
     
@@ -224,7 +224,7 @@ async def submit_diagnostic(request: Request, filename: str = None, db: Session 
     return {"status": "success", "mastery_updated": mastery}
 
 @app.get("/learning-path")
-async def get_learning_path(filename: str = None, db: Session = Depends(get_db)):
+async def get_learning_path(filename: str | None = None, db: Session = Depends(get_db)):
     from app.learning.learning_path import generate_personalized_path
     from app.learning.curriculum_generator import generate_curriculum, generate_curriculum_from_document
     
@@ -292,7 +292,7 @@ from app.models.flashcard import Flashcard
 from fsrs import Card as FSRSCard, State
 
 @app.get("/flashcards/due")
-async def get_due_flashcards(filename: str = None, db: Session = Depends(get_db)):
+async def get_due_flashcards(filename: str | None = None, db: Session = Depends(get_db)):
     student = db.query(Student).first()
     if not student:
         return {"cards": []}
@@ -329,45 +329,65 @@ async def generate_file_flashcards(filename: str, db: Session = Depends(get_db))
     if not student:
         return {"status": "error", "message": "No student profile found"}
         
+    log.info("Generating flashcards for document: %s", filename)
+    
     results = vector_store._col.get(where={"source": filename})
     if not results or not results["documents"]:
-        return {"status": "error", "message": "Document not found in vector store"}
+        log.warning("Flashcard generation failed: Document '%s' not found in vector store.", filename)
+        raise HTTPException(status_code=404, detail=f"Document '{filename}' not found in vector store")
         
     # Take a sample of the document to avoid LLM token limits
+    # Spread the sample across the document if it's long
     docs = results["documents"]
-    sample_text = "\n\n".join(docs[:5])
+    num_chunks = len(docs)
+    
+    if num_chunks <= 10:
+        sample_chunks = docs
+    else:
+        # Sample first 2, last 2, and 6 from the middle
+        step = num_chunks // 6
+        sample_chunks = docs[:2] + docs[2:-2:step] + docs[-2:]
+        
+    sample_text = "\n\n".join(sample_chunks)
+    log.info("Extracted %d sample chunks (%d chars) for LLM", len(sample_chunks), len(sample_text))
     
     topic_name = f"Key Concepts in {filename}"
     
     try:
         cards_data = await generate_flashcards_from_text(sample_text, topic_name)
     except Exception as e:
-        return {"status": "error", "message": str(e)}
+        log.error("Flashcard LLM call failed: %s", e)
+        raise HTTPException(status_code=500, detail=str(e))
         
     if not cards_data:
-        return {"status": "error", "message": "Failed to generate cards"}
+        log.warning("No flashcards returned from LLM for document: %s", filename)
+        raise HTTPException(status_code=422, detail="The AI could not extract any meaningful flashcards from this document chunk.")
         
-    new_cards = []
-    for card in cards_data:
-        fsrs = initialize_fsrs_card()
-        new_card = Flashcard(
-            student_id=student.id,
-            source_file=filename,
-            front=card.front,
-            back=card.back,
-            state=fsrs.state.value,
-            difficulty=fsrs.difficulty,
-            stability=fsrs.stability,
-            reps=fsrs.reps,
-            lapses=fsrs.lapses,
-            due_date=fsrs.due,
-            last_review=fsrs.last_review
-        )
-        db.add(new_card)
-        new_cards.append(new_card)
-        
-    db.commit()
-    return {"status": "success", "generated_count": len(new_cards)}
+    try:
+        new_cards = []
+        for card in cards_data:
+            fsrs_card = initialize_fsrs_card()
+            new_card = Flashcard(
+                student_id=student.id,
+                source_file=filename,
+                front=card.front,
+                back=card.back,
+                state=fsrs_card.state.value,
+                difficulty=fsrs_card.difficulty or 0.0,
+                stability=fsrs_card.stability or 0.0,
+                due_date=fsrs_card.due,
+                last_review=fsrs_card.last_review
+            )
+            db.add(new_card)
+            new_cards.append(new_card)
+            
+        db.commit()
+        log.info("Successfully saved %d new flashcards for '%s'", len(new_cards), filename)
+        return {"status": "success", "generated_count": len(new_cards)}
+    except Exception as e:
+        db.rollback()
+        log.error("Failed to commit flashcards to DB: %s", e, exc_info=True)
+        raise HTTPException(status_code=500, detail=f"Database error: {str(e)}")
 
 @app.post("/flashcards/review")
 async def review_flashcard_endpoint(request: Request, db: Session = Depends(get_db)):
@@ -407,7 +427,7 @@ async def review_flashcard_endpoint(request: Request, db: Session = Depends(get_
     return {"status": "success", "next_due": db_card.due_date.isoformat()}
 
 @app.get("/dashboard/progress")
-async def get_dashboard_progress(filename: str = None, db: Session = Depends(get_db)):
+async def get_dashboard_progress(filename: str | None = None, db: Session = Depends(get_db)):
     from app.learning.curriculum_generator import generate_curriculum_from_document
     
     student = db.query(Student).first()

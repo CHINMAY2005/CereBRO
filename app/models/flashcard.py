@@ -8,7 +8,6 @@ class Flashcard(Base):
 
     id = Column(Integer, primary_key=True, index=True)
     student_id = Column(Integer, ForeignKey('students.id'))
-    topic_id = Column(Integer, ForeignKey('topics.id'))
     source_file = Column(String, nullable=True, index=True)
     
     # Content

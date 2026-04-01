@@ -21,7 +21,7 @@ export default function DocumentModal({ isOpen, onClose, onSelectDocument }: Doc
     const fetchDocuments = async () => {
       setIsLoading(true);
       try {
-        const res = await fetch("http://localhost:8000/documents");
+        const res = await fetch("http://127.0.0.1:8000/documents");
         const data = await res.json();
         if (mounted) setDocuments(data.documents || []);
       } catch (error) {
@@ -43,7 +43,7 @@ export default function DocumentModal({ isOpen, onClose, onSelectDocument }: Doc
   const handleDelete = async (filename: string) => {
     setIsDeleting(filename);
     try {
-      const res = await fetch(`http://localhost:8000/documents/${encodeURIComponent(filename)}`, {
+      const res = await fetch(`http://127.0.0.1:8000/documents/${encodeURIComponent(filename)}`, {
         method: "DELETE"
       });
       if (res.ok) {

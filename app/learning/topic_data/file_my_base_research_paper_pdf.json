@@ -1,0 +1,51 @@
+{
+  "subject": "AI-generated text detection",
+  "topics": [
+    {
+      "name": "Introduction to AI-generated text detection",
+      "prerequisites": [],
+      "bloom_level": 1,
+      "description": "Understanding the basics of AI-generated text detection"
+    },
+    {
+      "name": "Historical and technical background of AI text detection",
+      "prerequisites": [
+        "Introduction to AI-generated text detection"
+      ],
+      "bloom_level": 2,
+      "description": "Learning about the evolution and technical foundations of AI text detection"
+    },
+    {
+      "name": "Statistical and linguistic approaches for AI text detection",
+      "prerequisites": [
+        "Historical and technical background of AI text detection"
+      ],
+      "bloom_level": 3,
+      "description": "Applying statistical and linguistic methods for detecting AI-generated text"
+    },
+    {
+      "name": "Machine learning-based approaches for AI text detection",
+      "prerequisites": [
+        "Statistical and linguistic approaches for AI text detection"
+      ],
+      "bloom_level": 4,
+      "description": "Utilizing machine learning techniques for detecting AI-generated text"
+    },
+    {
+      "name": "Datasets and evaluation metrics for AI text detection",
+      "prerequisites": [
+        "Machine learning-based approaches for AI text detection"
+      ],
+      "bloom_level": 5,
+      "description": "Evaluating and selecting suitable datasets and metrics for AI text detection"
+    },
+    {
+      "name": "Advanced techniques and emerging trends in AI text detection",
+      "prerequisites": [
+        "Datasets and evaluation metrics for AI text detection"
+      ],
+      "bloom_level": 6,
+      "description": "Designing and implementing innovative solutions for AI text detection"
+    }
+  ]
+}

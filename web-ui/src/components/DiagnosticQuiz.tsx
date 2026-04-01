@@ -33,7 +33,7 @@ export default function DiagnosticQuiz() {
   const [selectedDoc, setSelectedDoc] = useState<string>("");
 
   useEffect(() => {
-    fetch("http://localhost:8000/documents")
+    fetch("http://127.0.0.1:8000/documents")
       .then((res) => res.json())
       .then((data) => setDocuments(data.documents || []))
       .catch((err) => console.error("Failed to fetch documents:", err));
@@ -42,7 +42,7 @@ export default function DiagnosticQuiz() {
   const startQuiz = async () => {
     setPhase("loading");
     try {
-      const url = selectedDoc ? `http://localhost:8000/diagnostic/start?filename=${encodeURIComponent(selectedDoc)}` : "http://localhost:8000/diagnostic/start";
+      const url = selectedDoc ? `http://127.0.0.1:8000/diagnostic/start?filename=${encodeURIComponent(selectedDoc)}` : "http://127.0.0.1:8000/diagnostic/start";
       const res = await fetch(url, { method: "POST" });
       const data = await res.json();
       if (data.questions && data.questions.length > 0) {
@@ -88,7 +88,7 @@ export default function DiagnosticQuiz() {
   const submitAnswers = async () => {
     setSubmitting(true);
     try {
-      const url = selectedDoc ? `http://localhost:8000/diagnostic/submit?filename=${encodeURIComponent(selectedDoc)}` : "http://localhost:8000/diagnostic/submit";
+      const url = selectedDoc ? `http://127.0.0.1:8000/diagnostic/submit?filename=${encodeURIComponent(selectedDoc)}` : "http://127.0.0.1:8000/diagnostic/submit";
       await fetch(url, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
