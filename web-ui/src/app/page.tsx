@@ -1,4 +1,5 @@
 "use client";
+import { getApiUrl } from "../config";
 
 import { useState, useCallback, useEffect } from "react";
 import Sidebar from "@/components/Sidebar";
@@ -34,7 +35,7 @@ export default function Home() {
       formData.append("files", files[i]);
     }
     try {
-      const res = await fetch("http://127.0.0.1:8000/upload", { method: "POST", body: formData });
+      const res = await fetch(getApiUrl("/upload"), { method: "POST", body: formData });
       if (res.ok) {
         const data = await res.json();
         const uploadedNames = data.files || [];
@@ -93,7 +94,7 @@ export default function Home() {
                 }
                 
                 // Track backend progress
-                fetch(`http://127.0.0.1:8000/dashboard/mastery/increment?topic_id=${encodeURIComponent(topic)}`, { method: "POST" })
+                fetch(getApiUrl(`/dashboard/mastery/increment?topic_id=${encodeURIComponent(topic)}`), { method: "POST" })
                   .catch(e => console.error("Failed to increment mastery", e));
                   
                 setTimeout(() => handleSend(`Teach me about: ${topic}.`), 100);

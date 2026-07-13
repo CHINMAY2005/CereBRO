@@ -1,4 +1,5 @@
 "use client";
+import { getApiUrl } from "../config";
 
 import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
@@ -32,7 +33,7 @@ export default function Dashboard() {
   const [selectedDoc, setSelectedDoc] = useState<string>("");
 
   useEffect(() => {
-    fetch("http://127.0.0.1:8000/documents")
+    fetch(getApiUrl("/documents"))
       .then((res) => res.json())
       .then((data) => setDocuments(data.documents || []))
       .catch((err) => console.error("Failed to fetch documents:", err));
@@ -42,7 +43,7 @@ export default function Dashboard() {
     const fetchProgress = async () => {
       try {
         setLoading(true);
-        const url = selectedDoc ? `http://127.0.0.1:8000/dashboard/progress?filename=${encodeURIComponent(selectedDoc)}` : "http://127.0.0.1:8000/dashboard/progress";
+        const url = selectedDoc ? getApiUrl(`/dashboard/progress?filename=${encodeURIComponent(selectedDoc)}`) : getApiUrl("/dashboard/progress");
         const res = await fetch(url);
         const data = await res.json();
         setProgress(data);

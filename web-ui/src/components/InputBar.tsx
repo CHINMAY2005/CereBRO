@@ -1,4 +1,5 @@
 "use client";
+import { getApiUrl } from "../config";
 
 import { useState, useRef, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
@@ -36,7 +37,7 @@ export default function InputBar({ onSendMessage, isGenerating, onStop, attached
     if (!showDocPicker) return;
     const fetchDocs = async () => {
       try {
-        const res = await fetch("http://127.0.0.1:8000/documents");
+        const res = await fetch(getApiUrl("/documents"));
         const data = await res.json();
         setDocuments(data.documents || []);
       } catch (error) {
@@ -61,7 +62,7 @@ export default function InputBar({ onSendMessage, isGenerating, onStop, attached
   useEffect(() => {
     const checkVoiceStatus = async () => {
       try {
-        const res = await fetch("http://127.0.0.1:8000/voice/status");
+        const res = await fetch(getApiUrl("/voice/status"));
         if (res.ok) {
           const data = await res.json();
           setIsRecording(data.listening);
@@ -80,7 +81,7 @@ export default function InputBar({ onSendMessage, isGenerating, onStop, attached
     
     try {
       const endpoint = targetState ? "start" : "stop";
-      const res = await fetch(`http://127.0.0.1:8000/voice/${endpoint}`, { method: "POST" });
+      const res = await fetch(getApiUrl(`/voice/${endpoint}`), { method: "POST" });
       if (!res.ok) {
         setIsRecording(!targetState);
       }
@@ -107,7 +108,7 @@ export default function InputBar({ onSendMessage, isGenerating, onStop, attached
     }
 
     try {
-      const response = await fetch("http://127.0.0.1:8000/upload", {
+      const response = await fetch(getApiUrl("/upload"), {
         method: "POST",
         body: formData,
       });

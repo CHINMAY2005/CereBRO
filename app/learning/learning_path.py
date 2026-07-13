@@ -66,7 +66,8 @@ def generate_personalized_path(topics: List[Dict[str, Any]], mastery: Dict[str, 
             "status": status,
             "score": score,
             "description": topic.get("description", ""),
-            "bloom_level": topic.get("bloom_level", 1)
+            "bloom_level": topic.get("bloom_level", 1),
+            "prerequisites": topic.get("prerequisites", [])
         })
         
     return learning_path

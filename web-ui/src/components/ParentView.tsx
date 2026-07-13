@@ -1,4 +1,5 @@
 "use client";
+import { getApiUrl } from "../config";
 
 import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
@@ -27,8 +28,8 @@ export default function ParentView() {
     const fetchData = async () => {
       try {
         const [parentRes, profileRes] = await Promise.all([
-          fetch("http://127.0.0.1:8000/dashboard/parent"),
-          fetch("http://127.0.0.1:8000/student/profile"),
+          fetch(getApiUrl("/dashboard/parent")),
+          fetch(getApiUrl("/student/profile")),
         ]);
         const parentData = await parentRes.json();
         const profileData = await profileRes.json();

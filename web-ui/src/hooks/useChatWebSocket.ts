@@ -1,3 +1,4 @@
+import { getApiUrl, getWsUrl } from "../config";
 import { useState, useRef, useCallback, useEffect } from "react";
 import { Message } from "@/components/ChatArea";
 import type { RagDebug, Citation } from "@/components/RagDebugPanel";
@@ -32,7 +33,7 @@ export function useChatWebSocket() {
     let reconnectTimer: NodeJS.Timeout;
     const connectVoiceWs = () => {
       try {
-        const ws = new WebSocket("ws://127.0.0.1:8000/voice/ws");
+        const ws = new WebSocket(getWsUrl("/voice/ws"));
         voiceWsRef.current = ws;
 
         ws.onmessage = (event) => {
@@ -97,7 +98,7 @@ export function useChatWebSocket() {
 
   const loadSession = useCallback(async (id: string) => {
     try {
-      const res = await fetch(`http://127.0.0.1:8000/sessions/${id}`);
+      const res = await fetch(getApiUrl(`/sessions/${id}`));
       if (res.ok) {
         const data = await res.json();
         const loadedMessages = (data.messages || []).map((m: any, index: number) => ({
@@ -149,7 +150,7 @@ export function useChatWebSocket() {
     setIsGenerating(true);
 
     try {
-      const ws = new WebSocket("ws://127.0.0.1:8000/chat/stream");
+      const ws = new WebSocket(getWsUrl("/chat/stream"));
       wsRef.current = ws;
 
       ws.onopen = () => {

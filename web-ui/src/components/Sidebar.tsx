@@ -1,4 +1,5 @@
 "use client";
+import { getApiUrl } from "../config";
 
 import { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
@@ -51,7 +52,7 @@ export default function Sidebar({
   useEffect(() => {
     const fetchRecent = async () => {
       try {
-        const res = await fetch("http://127.0.0.1:8000/sessions");
+        const res = await fetch(getApiUrl("/sessions"));
         const data = await res.json();
         const sessions: RecentChat[] = data.sessions || [];
         // Show the 5 most recent
