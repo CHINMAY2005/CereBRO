@@ -1,4 +1,4 @@
-import { getApiUrl, getWsUrl } from "../config";
+import { getApiUrl, getWsUrl, authFetch, getAuthToken } from "../config";
 import { useState, useRef, useCallback, useEffect } from "react";
 import { Message } from "@/components/ChatArea";
 import type { RagDebug, Citation } from "@/components/RagDebugPanel";
@@ -33,7 +33,9 @@ export function useChatWebSocket() {
     let reconnectTimer: NodeJS.Timeout;
     const connectVoiceWs = () => {
       try {
-        const ws = new WebSocket(getWsUrl("/voice/ws"));
+        const token = getAuthToken();
+        const wsUrl = getWsUrl("/voice/ws") + (token ? `?token=${encodeURIComponent(token)}` : "");
+        const ws = new WebSocket(wsUrl);
         voiceWsRef.current = ws;
 
         ws.onmessage = (event) => {
@@ -98,7 +100,7 @@ export function useChatWebSocket() {
 
   const loadSession = useCallback(async (id: string) => {
     try {
-      const res = await fetch(getApiUrl(`/sessions/${id}`));
+      const res = await authFetch(getApiUrl(`/sessions/${id}`));
       if (res.ok) {
         const data = await res.json();
         const loadedMessages = (data.messages || []).map((m: any, index: number) => ({
@@ -150,7 +152,9 @@ export function useChatWebSocket() {
     setIsGenerating(true);
 
     try {
-      const ws = new WebSocket(getWsUrl("/chat/stream"));
+      const token = getAuthToken();
+      const wsUrl = getWsUrl("/chat/stream") + (token ? `?token=${encodeURIComponent(token)}` : "");
+      const ws = new WebSocket(wsUrl);
       wsRef.current = ws;
 
       ws.onopen = () => {

@@ -1,4 +1,4 @@
-from sqlalchemy import Column, Integer, String, JSON, DateTime
+from sqlalchemy import Column, Integer, String, JSON, DateTime, ForeignKey
 from datetime import datetime
 from .database import Base
 
@@ -6,6 +6,8 @@ class Student(Base):
     __tablename__ = "students"
 
     id = Column(Integer, primary_key=True, index=True)
+    username = Column(String, unique=True, index=True, nullable=False)
+    password_hash = Column(String, nullable=False)
     name = Column(String, index=True)
     
     # Store list of strings, e.g., ["cricket", "cooking", "gaming"]
@@ -24,4 +26,13 @@ class Student(Base):
     last_study_date = Column(DateTime, nullable=True)
 
     def __repr__(self):
-        return f"<Student(name={self.name}, streak={self.study_streak})>"
+        return f"<Student(username={self.username}, streak={self.study_streak})>"
+
+
+class UserSession(Base):
+    __tablename__ = "user_sessions"
+
+    token = Column(String, primary_key=True, index=True)
+    student_id = Column(Integer, ForeignKey('students.id'), nullable=False)
+    created_at = Column(DateTime, default=datetime.utcnow)
+

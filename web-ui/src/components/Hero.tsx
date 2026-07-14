@@ -1,5 +1,5 @@
 "use client";
-import { getApiUrl } from "../config";
+import { getApiUrl, authFetch } from "../config";
 
 import { useState, useRef, useCallback } from "react";
 import { motion } from "framer-motion";
@@ -75,7 +75,7 @@ export default function Hero({ onSelectPrompt, onFileUpload }: { onSelectPrompt:
       for (let i = 0; i < files.length; i++) {
         formData.append("files", files[i]);
       }
-      fetch(getApiUrl("/upload"), { method: "POST", body: formData })
+      authFetch(getApiUrl("/upload"), { method: "POST", body: formData })
         .then((res) => {
           if (res.ok) {
             const names = Array.from(files).map((f) => f.name).join(", ");

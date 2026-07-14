@@ -1,5 +1,5 @@
 "use client";
-import { getApiUrl } from "../config";
+import { getApiUrl, authFetch } from "../config";
 
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
@@ -33,7 +33,7 @@ export default function FlashcardView() {
   const [generating, setGenerating] = useState(false);
 
   useEffect(() => {
-    fetch(getApiUrl("/documents"))
+    authFetch(getApiUrl("/documents"))
       .then((res) => res.json())
       .then((data) => setDocuments(data.documents || []))
       .catch((err) => console.error("Failed to fetch documents:", err));
@@ -47,7 +47,7 @@ export default function FlashcardView() {
     setLoading(true);
     try {
       const url = selectedDoc ? getApiUrl(`/flashcards/due?filename=${encodeURIComponent(selectedDoc)}`) : getApiUrl("/flashcards/due");
-      const res = await fetch(url);
+      const res = await authFetch(url);
       const data = await res.json();
       setCards(data.cards || []);
       setCurrentIndex(0);
@@ -63,7 +63,7 @@ export default function FlashcardView() {
     if (!selectedDoc) return;
     setGenerating(true);
     try {
-      const res = await fetch(getApiUrl(`/flashcards/generate?filename=${encodeURIComponent(selectedDoc)}`), {
+      const res = await authFetch(getApiUrl(`/flashcards/generate?filename=${encodeURIComponent(selectedDoc)}`), {
         method: "POST",
         headers: {
           "Content-Type": "application/json"
@@ -86,7 +86,7 @@ export default function FlashcardView() {
 
     setReviewingId(card.id);
     try {
-      await fetch(getApiUrl("/flashcards/review"), {
+      await authFetch(getApiUrl("/flashcards/review"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ id: card.id, rating }),

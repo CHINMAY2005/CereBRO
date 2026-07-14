@@ -3,10 +3,12 @@ import uuid
 import asyncio
 from contextlib import asynccontextmanager
 from typing import List
-from fastapi import FastAPI, WebSocket, WebSocketDisconnect, UploadFile, File, HTTPException, Request, Depends
+from fastapi import FastAPI, WebSocket, WebSocketDisconnect, UploadFile, File, HTTPException, Request, Depends, Header
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
+from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
+import bcrypt
 
 from app.models.database import engine, Base, get_db, SessionLocal
 import app.models.student
@@ -19,14 +21,33 @@ from app.ingestion.chunker import ingest
 
 log = get_logger("backend.main")
 
+security = HTTPBearer()
+
+def get_current_student(credentials: HTTPAuthorizationCredentials = Depends(security), db: Session = Depends(get_db)):
+    token = credentials.credentials
+    from app.models.student import UserSession, Student
+    session = db.query(UserSession).filter(UserSession.token == token).first()
+    if not session:
+        raise HTTPException(status_code=401, detail="Invalid session token")
+    student = db.query(Student).filter(Student.id == session.student_id).first()
+    if not student:
+        raise HTTPException(status_code=401, detail="Student not found")
+    return student
+
+class RegisterRequest(BaseModel):
+    username: str
+    password: str
+    name: str
+    interests: List[str] = []
+
+class LoginRequest(BaseModel):
+    username: str
+    password: str
+
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     Base.metadata.create_all(bind=engine)
-    with SessionLocal() as db:
-        from app.models.student import Student
-        if not db.query(Student).first():
-            db.add(Student(name="Satwik", interests=["Technology"], current_subject="AI Learning"))
-            db.commit()
     yield
 
 app = FastAPI(title="CereBro Learning API", lifespan=lifespan)
@@ -38,6 +59,67 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+
+# ── Auth Endpoints ───────────────────────────────────────────────────────────
+
+@app.post("/auth/register")
+async def register(req: RegisterRequest, db: Session = Depends(get_db)):
+    from app.models.student import Student
+    existing = db.query(Student).filter(Student.username == req.username).first()
+    if existing:
+        raise HTTPException(status_code=400, detail="Username is already taken")
+    
+    salt = bcrypt.gensalt()
+    pwd_hash = bcrypt.hashpw(req.password.encode('utf-8'), salt).decode('utf-8')
+    
+    student = Student(
+        username=req.username,
+        password_hash=pwd_hash,
+        name=req.name,
+        interests=req.interests,
+        current_subject="AI Learning"
+    )
+    db.add(student)
+    db.commit()
+    db.refresh(student)
+    return {"status": "success", "username": student.username}
+
+
+@app.post("/auth/login")
+async def login(req: LoginRequest, db: Session = Depends(get_db)):
+    from app.models.student import Student, UserSession
+    student = db.query(Student).filter(Student.username == req.username).first()
+    if not student:
+        raise HTTPException(status_code=400, detail="Invalid username or password")
+        
+    if not bcrypt.checkpw(req.password.encode('utf-8'), student.password_hash.encode('utf-8')):
+        raise HTTPException(status_code=400, detail="Invalid username or password")
+        
+    token = str(uuid.uuid4())
+    session = UserSession(token=token, student_id=student.id)
+    db.add(session)
+    db.commit()
+    
+    return {
+        "status": "success",
+        "token": token,
+        "username": student.username,
+        "name": student.name,
+        "interests": student.interests,
+        "current_subject": student.current_subject
+    }
+
+
+@app.post("/auth/logout")
+async def logout(credentials: HTTPAuthorizationCredentials = Depends(security), db: Session = Depends(get_db)):
+    from app.models.student import UserSession
+    token = credentials.credentials
+    session = db.query(UserSession).filter(UserSession.token == token).first()
+    if session:
+        db.delete(session)
+        db.commit()
+    return {"status": "success"}
 
 
 class SettingsUpdate(BaseModel):
@@ -152,24 +234,16 @@ class StudentProfileUpdate(BaseModel):
     current_subject: str = None
 
 @app.post("/student/profile")
-async def create_student_profile(profile: StudentProfileUpdate, db: Session = Depends(get_db)):
-    student = db.query(Student).first()
-    if not student:
-        student = Student(name=profile.name or "Student", interests=profile.interests or [], current_subject=profile.current_subject or "High School Physics")
-        db.add(student)
-    else:
-        if profile.name is not None: student.name = profile.name
-        if profile.interests is not None: student.interests = profile.interests
-        if profile.current_subject is not None: student.current_subject = profile.current_subject
+async def create_student_profile(profile: StudentProfileUpdate, student: Student = Depends(get_current_student), db: Session = Depends(get_db)):
+    if profile.name is not None: student.name = profile.name
+    if profile.interests is not None: student.interests = profile.interests
+    if profile.current_subject is not None: student.current_subject = profile.current_subject
     db.commit()
     db.refresh(student)
     return {"status": "success", "student": {"name": student.name, "interests": student.interests, "current_subject": student.current_subject}}
 
 @app.get("/student/profile")
-async def get_student_profile(db: Session = Depends(get_db)):
-    student = db.query(Student).first()
-    if not student:
-        return {"name": "Student", "interests": ["coding", "gaming"], "current_subject": "High School Physics", "study_streak": 0}
+async def get_student_profile(student: Student = Depends(get_current_student)):
     return {
         "name": student.name,
         "interests": student.interests,
@@ -178,30 +252,28 @@ async def get_student_profile(db: Session = Depends(get_db)):
     }
 
 @app.post("/diagnostic/start")
-async def start_diagnostic(filename: str | None = None, db: Session = Depends(get_db)):
+async def start_diagnostic(filename: str | None = None, student: Student = Depends(get_current_student), db: Session = Depends(get_db)):
     from app.learning.diagnostic import generate_diagnostic_quiz
     from app.learning.curriculum_generator import generate_curriculum, generate_curriculum_from_document
     
     if filename:
         data = await generate_curriculum_from_document(filename)
     else:
-        student = db.query(Student).first()
-        subject = student.current_subject if student else "High School Physics"
+        subject = student.current_subject
         data = await generate_curriculum(subject)
         
     quiz = await generate_diagnostic_quiz(data["subject"], data["topics"])
     return quiz
 
 @app.post("/diagnostic/submit")
-async def submit_diagnostic(request: Request, filename: str | None = None, db: Session = Depends(get_db)):
+async def submit_diagnostic(request: Request, filename: str | None = None, student: Student = Depends(get_current_student), db: Session = Depends(get_db)):
     from app.learning.diagnostic import analyze_diagnostic_results
     from app.learning.curriculum_generator import generate_curriculum, generate_curriculum_from_document
     
     if filename:
         data = await generate_curriculum_from_document(filename)
     else:
-        student = db.query(Student).first()
-        subject = student.current_subject if student else "High School Physics"
+        subject = student.current_subject
         data = await generate_curriculum(subject)
         
     topics_list = [t["name"] for t in data["topics"]]
@@ -213,37 +285,32 @@ async def submit_diagnostic(request: Request, filename: str | None = None, db: S
         
     mastery = analyze_diagnostic_results(req_data.get("answers", []), topics_list)
     
-    student = db.query(Student).first()
-    if student:
-        current_mastery = dict(student.mastery_scores or {})
-        current_mastery.update(mastery)
-        student.mastery_scores = current_mastery
-        student.current_subject = data["subject"]
-        db.commit()
+    current_mastery = dict(student.mastery_scores or {})
+    current_mastery.update(mastery)
+    student.mastery_scores = current_mastery
+    student.current_subject = data["subject"]
+    db.commit()
     
     return {"status": "success", "mastery_updated": mastery}
 
 @app.get("/learning-path")
-async def get_learning_path(filename: str | None = None, db: Session = Depends(get_db)):
+async def get_learning_path(filename: str | None = None, student: Student = Depends(get_current_student), db: Session = Depends(get_db)):
     from app.learning.learning_path import generate_personalized_path
     from app.learning.curriculum_generator import generate_curriculum, generate_curriculum_from_document
     
     if filename:
         data = await generate_curriculum_from_document(filename)
     else:
-        student = db.query(Student).first()
-        subject = student.current_subject if student else "High School Physics"
+        subject = student.current_subject
         data = await generate_curriculum(subject)
     
-    student = db.query(Student).first()
-    
-    mastery = student.mastery_scores if student and student.mastery_scores else {}
+    mastery = student.mastery_scores if student.mastery_scores else {}
     
     path = generate_personalized_path(data["topics"], mastery)
     return {"path": path, "subject": data["subject"]}
 
 @app.post("/quiz/generate")
-async def generate_quiz(request: Request, db: Session = Depends(get_db)):
+async def generate_quiz(request: Request, student: Student = Depends(get_current_student), db: Session = Depends(get_db)):
     from app.learning.adaptive_quiz import generate_adaptive_question, AdaptiveQuizContext
     try:
         req_data = await request.json()
@@ -251,8 +318,7 @@ async def generate_quiz(request: Request, db: Session = Depends(get_db)):
     except:
         topic_name = "Units & Measurements"
         
-    student = db.query(Student).first()
-    current_mastery = student.mastery_scores.get(topic_name, 0.0) if student and student.mastery_scores else 0.0
+    current_mastery = student.mastery_scores.get(topic_name, 0.0) if student.mastery_scores else 0.0
     
     context = AdaptiveQuizContext(topic_name=topic_name, current_mastery=current_mastery)
     question = await generate_adaptive_question(context)
@@ -263,7 +329,7 @@ async def generate_quiz(request: Request, db: Session = Depends(get_db)):
         return {"status": "error", "message": "Failed to generate question"}
 
 @app.post("/quiz/submit")
-async def submit_quiz(request: Request, db: Session = Depends(get_db)):
+async def submit_quiz(request: Request, student: Student = Depends(get_current_student), db: Session = Depends(get_db)):
     from app.learning.adaptive_quiz import update_mastery
     try:
         req_data = await request.json()
@@ -274,8 +340,7 @@ async def submit_quiz(request: Request, db: Session = Depends(get_db)):
     is_correct = req_data.get("is_correct", False)
     difficulty = req_data.get("difficulty", 0.5)
     
-    student = db.query(Student).first()
-    if student and topic_name:
+    if topic_name:
         current_mastery = student.mastery_scores.get(topic_name, 0.0) if student.mastery_scores else 0.0
         new_mastery = update_mastery(current_mastery, difficulty, is_correct)
         
@@ -285,18 +350,14 @@ async def submit_quiz(request: Request, db: Session = Depends(get_db)):
         db.commit()
         return {"status": "success", "new_mastery": new_mastery}
         
-    return {"status": "error", "message": "Student or topic not found"}
+    return {"status": "error", "message": "Topic not found"}
 
 from datetime import datetime, timezone
 from app.models.flashcard import Flashcard
 from fsrs import Card as FSRSCard, State
 
 @app.get("/flashcards/due")
-async def get_due_flashcards(filename: str | None = None, db: Session = Depends(get_db)):
-    student = db.query(Student).first()
-    if not student:
-        return {"cards": []}
-    
+async def get_due_flashcards(filename: str | None = None, student: Student = Depends(get_current_student), db: Session = Depends(get_db)):
     now = datetime.now(timezone.utc)
     query = db.query(Flashcard).filter(
         Flashcard.student_id == student.id,
@@ -321,14 +382,10 @@ async def get_due_flashcards(filename: str | None = None, db: Session = Depends(
     return {"cards": cards_out}
 
 @app.post("/flashcards/generate")
-async def generate_file_flashcards(filename: str, db: Session = Depends(get_db)):
+async def generate_file_flashcards(filename: str, student: Student = Depends(get_current_student), db: Session = Depends(get_db)):
     from app.learning.flashcard_engine import generate_flashcards_from_text, initialize_fsrs_card
     from app.rag import vector_store
     
-    student = db.query(Student).first()
-    if not student:
-        return {"status": "error", "message": "No student profile found"}
-        
     log.info("Generating flashcards for document: %s", filename)
     
     results = vector_store._col.get(where={"source": filename})
@@ -336,15 +393,12 @@ async def generate_file_flashcards(filename: str, db: Session = Depends(get_db))
         log.warning("Flashcard generation failed: Document '%s' not found in vector store.", filename)
         raise HTTPException(status_code=404, detail=f"Document '{filename}' not found in vector store")
         
-    # Take a sample of the document to avoid LLM token limits
-    # Spread the sample across the document if it's long
     docs = results["documents"]
     num_chunks = len(docs)
     
     if num_chunks <= 10:
         sample_chunks = docs
     else:
-        # Sample first 2, last 2, and 6 from the middle
         step = num_chunks // 6
         sample_chunks = docs[:2] + docs[2:-2:step] + docs[-2:]
         
@@ -390,7 +444,7 @@ async def generate_file_flashcards(filename: str, db: Session = Depends(get_db))
         raise HTTPException(status_code=500, detail=f"Database error: {str(e)}")
 
 @app.post("/flashcards/review")
-async def review_flashcard_endpoint(request: Request, db: Session = Depends(get_db)):
+async def review_flashcard_endpoint(request: Request, student: Student = Depends(get_current_student), db: Session = Depends(get_db)):
     from app.learning.flashcard_engine import review_flashcard
     try:
         req_data = await request.json()
@@ -400,7 +454,7 @@ async def review_flashcard_endpoint(request: Request, db: Session = Depends(get_
     card_id = req_data.get("id")
     rating = req_data.get("rating", "good")
     
-    db_card = db.query(Flashcard).filter(Flashcard.id == card_id).first()
+    db_card = db.query(Flashcard).filter(Flashcard.id == card_id, Flashcard.student_id == student.id).first()
     if not db_card:
         return {"status": "error", "message": "Card not found"}
         
@@ -427,13 +481,9 @@ async def review_flashcard_endpoint(request: Request, db: Session = Depends(get_
     return {"status": "success", "next_due": db_card.due_date.isoformat()}
 
 @app.get("/dashboard/progress")
-async def get_dashboard_progress(filename: str | None = None, db: Session = Depends(get_db)):
+async def get_dashboard_progress(filename: str | None = None, student: Student = Depends(get_current_student), db: Session = Depends(get_db)):
     from app.learning.curriculum_generator import generate_curriculum_from_document
     
-    student = db.query(Student).first()
-    if not student:
-        return {"mastery": {}, "study_streak": 0}
-        
     mastery = student.mastery_scores or {}
     subject = student.current_subject
     
@@ -454,11 +504,7 @@ async def get_dashboard_progress(filename: str | None = None, db: Session = Depe
     }
 
 @app.get("/dashboard/parent")
-async def get_parent_view(db: Session = Depends(get_db)):
-    student = db.query(Student).first()
-    if not student:
-        return {"summary": "No student data available."}
-        
+async def get_parent_view(student: Student = Depends(get_current_student)):
     mastered = sum(1 for m in (student.mastery_scores or {}).values() if m >= 0.8)
     in_progress = sum(1 for m in (student.mastery_scores or {}).values() if 0 < m < 0.8)
     
@@ -473,51 +519,45 @@ async def get_parent_view(db: Session = Depends(get_db)):
 # ── Chat Session Management ──────────────────────────────────────────────────
 
 @app.get("/sessions")
-async def get_sessions():
+async def get_sessions(student: Student = Depends(get_current_student)):
     """Returns all chat sessions metadata."""
     from app.memory.storage import list_sessions
-    return {"sessions": list_sessions()}
+    return {"sessions": list_sessions(student.id)}
 
 @app.get("/sessions/{session_id}")
-async def get_session(session_id: str):
+async def get_session(session_id: str, student: Student = Depends(get_current_student)):
     """Returns a specific chat session with its messages."""
     from app.memory.storage import load_session
-    session = load_session(session_id)
+    session = load_session(student.id, session_id)
     if not session:
         raise HTTPException(status_code=404, detail="Session not found")
     return session
 
 @app.delete("/sessions/{session_id}")
-async def delete_chat_session(session_id: str):
+async def delete_chat_session(session_id: str, student: Student = Depends(get_current_student)):
     """Deletes a chat session."""
     from app.memory.storage import delete_session
-    delete_session(session_id)
+    delete_session(student.id, session_id)
     return {"status": "success"}
 
 @app.put("/sessions/{session_id}")
-async def rename_chat_session(session_id: str, request: Request):
+async def rename_chat_session(session_id: str, request: Request, student: Student = Depends(get_current_student)):
     """Renames a chat session."""
     data = await request.json()
     new_title = data.get("title")
     if not new_title:
         raise HTTPException(status_code=400, detail="Title is required")
     from app.memory.storage import rename_session
-    rename_session(session_id, new_title)
+    rename_session(student.id, session_id, new_title)
     return {"status": "success"}
 
 
 @app.post("/dashboard/mastery/increment")
-async def increment_mastery(topic_id: str, amount: float = 0.2, db: Session = Depends(get_db)):
-    from app.models.student import Student
-    student = db.query(Student).first()
-    if not student:
-        raise HTTPException(status_code=404, detail="No student profile found")
-    
+async def increment_mastery(topic_id: str, amount: float = 0.2, student: Student = Depends(get_current_student), db: Session = Depends(get_db)):
     scores = student.mastery_scores or {}
     current = scores.get(topic_id, 0.0)
     scores[topic_id] = min(1.0, current + amount)
     
-    # Reassign to trigger SQLAlchemy JSON mutation tracker
     student.mastery_scores = dict(scores)
     db.commit()
     
@@ -525,20 +565,49 @@ async def increment_mastery(topic_id: str, amount: float = 0.2, db: Session = De
 
 
 @app.websocket("/chat/stream")
-async def chat_stream(websocket: WebSocket):
+async def chat_stream(websocket: WebSocket, token: str = None):
     await websocket.accept()
     log.info("WebSocket connected.")
     
+    if not token:
+        token = websocket.query_params.get("token")
+        
+    if not token:
+        import json
+        await websocket.send_text(json.dumps({"type": "error", "content": "Unauthorized: No token provided"}))
+        await websocket.close(code=1008)
+        return
+        
+    db = SessionLocal()
+    try:
+        from app.models.student import UserSession, Student
+        session = db.query(UserSession).filter(UserSession.token == token).first()
+        if not session:
+            await websocket.send_text(json.dumps({"type": "error", "content": "Unauthorized: Invalid token"}))
+            await websocket.close(code=1008)
+            return
+        student = db.query(Student).filter(Student.id == session.student_id).first()
+        if not student:
+            await websocket.send_text(json.dumps({"type": "error", "content": "Unauthorized: Student not found"}))
+            await websocket.close(code=1008)
+            return
+    except Exception as e:
+        import json
+        await websocket.send_text(json.dumps({"type": "error", "content": f"Auth error: {str(e)}"}))
+        await websocket.close(code=1008)
+        return
+    finally:
+        db.close()
+        
     try:
         while True:
             data = await websocket.receive_json()
             question = data.get("question", "")
             history = data.get("history", [])
             session_id = data.get("session_id")
-            # Support both single-doc (legacy) and multi-doc selection
             attached_documents = data.get("attached_documents") or []
             if not attached_documents:
-                legacy = data.get("attached_document")  # backward compat
+                legacy = data.get("attached_document")
                 if legacy:
                     attached_documents = [legacy]
             
@@ -547,15 +616,12 @@ async def chat_stream(websocket: WebSocket):
                 
             log.info("Received query: %s for session: %s (docs: %s)", question, session_id, attached_documents)
             
-            # Define chunk sender
             async def send_chunk(chunk_str: str):
                 await websocket.send_text(chunk_str)
                 
-            # Process chat and stream back (with optional document scoping)
             source_filter = attached_documents if attached_documents else None
             response_text, _ = await process_chat(question, history, send_chunk, source_filter=source_filter)
             
-            # Save the session
             try:
                 from app.memory.storage import save_session, new_session_id, _make_title
                 from app.memory.models import Message
@@ -564,26 +630,21 @@ async def chat_stream(websocket: WebSocket):
                     session_id = new_session_id()
                     title = _make_title(question)
                 else:
-                    # Keep existing title if we can load it
                     from app.memory.storage import load_session
-                    existing = load_session(session_id)
+                    existing = load_session(student.id, session_id)
                     title = existing.get("title", _make_title(question)) if existing else _make_title(question)
 
-                # Reconstruct full history list to save
-                # The 'history' from UI only contains previous messages
                 full_messages = [Message(role=m["role"], content=m["content"]) for m in history]
                 full_messages.append(Message(role="user", content=question))
                 full_messages.append(Message(role="assistant", content=response_text))
                 
-                save_session(session_id, title, full_messages)
+                save_session(student.id, session_id, title, full_messages)
                 
-                # Let the UI know what the session_id is string
                 import json
                 await websocket.send_text(json.dumps({"type": "session_meta", "session_id": session_id}))
             except Exception as e:
                 log.error("Failed to save session: %s", e)
             
-            # Send done signal
             import json
             await websocket.send_text(json.dumps({"type": "done"}))
             
@@ -593,3 +654,4 @@ async def chat_stream(websocket: WebSocket):
         log.error("WebSocket error: %s", e)
         import json
         await websocket.send_text(json.dumps({"type": "error", "content": str(e)}))
+

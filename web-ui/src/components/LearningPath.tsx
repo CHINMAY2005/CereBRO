@@ -1,5 +1,5 @@
 "use client";
-import { getApiUrl } from "../config";
+import { getApiUrl, authFetch } from "../config";
 
 import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
@@ -61,7 +61,7 @@ export default function LearningPath({ onTopicSelect }: LearningPathProps) {
   const [viewMode, setViewMode] = useState<"timeline" | "mindmap">("timeline");
 
   useEffect(() => {
-    fetch(getApiUrl("/documents"))
+    authFetch(getApiUrl("/documents"))
       .then((res) => res.json())
       .then((data) => setDocuments(data.documents || []))
       .catch((err) => console.error("Failed to fetch documents:", err));
@@ -72,7 +72,7 @@ export default function LearningPath({ onTopicSelect }: LearningPathProps) {
       setLoading(true);
       try {
         const url = selectedDoc ? getApiUrl(`/learning-path?filename=${encodeURIComponent(selectedDoc)}`) : getApiUrl("/learning-path");
-        const res = await fetch(url);
+        const res = await authFetch(url);
         const d = await res.json();
         setData(d);
       } catch (err) {

@@ -1,5 +1,5 @@
 "use client";
-import { getApiUrl } from "../config";
+import { getApiUrl, authFetch } from "../config";
 
 import { useState, useCallback, useEffect } from "react";
 import Sidebar from "@/components/Sidebar";
@@ -12,18 +12,30 @@ import FlashcardView from "@/components/FlashcardView";
 import DiagnosticQuiz from "@/components/DiagnosticQuiz";
 import LearningPath from "@/components/LearningPath";
 import ParentView from "@/components/ParentView";
+import AuthModal from "@/components/AuthModal";
 import { useChatWebSocket } from "@/hooks/useChatWebSocket";
 import { motion, AnimatePresence } from "framer-motion";
 
 export default function Home() {
+  const [isAuthenticated, setIsAuthenticated] = useState<boolean | null>(null);
   const { messages, isGenerating, sendMessage, stopGeneration, clearChat, loadSession, attachedDocuments, toggleDocument, isSpeaking, stopSpeaking, sessionId } = useChatWebSocket();
   const [isHistoryModalOpen, setIsHistoryModalOpen] = useState(false);
   const [currentView, setCurrentView] = useState("chat");
   const [refreshTrigger, setRefreshTrigger] = useState(0);
 
   useEffect(() => {
+    if (typeof window !== "undefined") {
+      const token = localStorage.getItem("cerebro_token");
+      setIsAuthenticated(!!token);
+    }
+  }, []);
+
+  useEffect(() => {
     if (sessionId) setRefreshTrigger(prev => prev + 1);
   }, [sessionId]);
+
+
+
 
   const handleSend = useCallback((text: string) => {
     sendMessage(text);
@@ -35,7 +47,7 @@ export default function Home() {
       formData.append("files", files[i]);
     }
     try {
-      const res = await fetch(getApiUrl("/upload"), { method: "POST", body: formData });
+      const res = await authFetch(getApiUrl("/upload"), { method: "POST", body: formData });
       if (res.ok) {
         const data = await res.json();
         const uploadedNames = data.files || [];
@@ -94,7 +106,7 @@ export default function Home() {
                 }
                 
                 // Track backend progress
-                fetch(getApiUrl(`/dashboard/mastery/increment?topic_id=${encodeURIComponent(topic)}`), { method: "POST" })
+                authFetch(getApiUrl(`/dashboard/mastery/increment?topic_id=${encodeURIComponent(topic)}`), { method: "POST" })
                   .catch(e => console.error("Failed to increment mastery", e));
                   
                 setTimeout(() => handleSend(`Teach me about: ${topic}.`), 100);
@@ -153,48 +165,63 @@ export default function Home() {
 
   return (
     <div className="flex h-screen w-full overflow-hidden bg-study-900 text-foreground relative">
-      {/* Background warm radial glow effect */}
-      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[80vw] h-[50vh] bg-amber-glow/8 blur-[120px] rounded-[100%] pointer-events-none opacity-40 mix-blend-screen" />
-      
-      <Sidebar 
-        onNewChat={() => { clearChat(); setCurrentView("chat"); }} 
-        onOpenHistory={() => setIsHistoryModalOpen(true)} 
-        onExportChat={handleExportChat} 
-        onSelectDocument={toggleDocument} 
-        onSelectSession={(id) => { loadSession(id); setCurrentView("chat"); }}
-        currentView={currentView}
-        onSelectView={setCurrentView}
-        refreshTrigger={refreshTrigger}
-      />
-      
-      <main className="flex-1 flex flex-col relative z-10 w-full md:w-auto h-full overflow-hidden font-sans">
-        {/* Top Gradient Border */}
-        <div className="absolute top-0 left-0 w-full h-[1px] bg-gradient-to-r from-transparent via-amber-glow/20 to-transparent z-20" />
+      {isAuthenticated === null ? (
+        <div className="flex h-screen w-full items-center justify-center bg-study-950 text-white">
+          <div className="w-10 h-10 border-4 border-amber-glow border-t-transparent rounded-full animate-spin" />
+        </div>
+      ) : !isAuthenticated ? (
+        <AuthModal
+          onSuccess={() => {
+            setIsAuthenticated(true);
+            setRefreshTrigger((prev) => prev + 1);
+          }}
+        />
+      ) : (
+        <>
+          {/* Background warm radial glow effect */}
+          <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[80vw] h-[50vh] bg-amber-glow/8 blur-[120px] rounded-[100%] pointer-events-none opacity-40 mix-blend-screen" />
+          
+          <Sidebar 
+            onNewChat={() => { clearChat(); setCurrentView("chat"); }} 
+            onOpenHistory={() => setIsHistoryModalOpen(true)} 
+            onExportChat={handleExportChat} 
+            onSelectDocument={toggleDocument} 
+            onSelectSession={(id) => { loadSession(id); setCurrentView("chat"); }}
+            currentView={currentView}
+            onSelectView={setCurrentView}
+            refreshTrigger={refreshTrigger}
+          />
+          
+          <main className="flex-1 flex flex-col relative z-10 w-full md:w-auto h-full overflow-hidden font-sans">
+            {/* Top Gradient Border */}
+            <div className="absolute top-0 left-0 w-full h-[1px] bg-gradient-to-r from-transparent via-amber-glow/20 to-transparent z-20" />
 
-        <AnimatePresence mode="wait">
-          {renderView()}
-        </AnimatePresence>
+            <AnimatePresence mode="wait">
+              {renderView()}
+            </AnimatePresence>
 
-        {currentView === "chat" && (
-          <div className="w-full relative z-30 bg-gradient-to-t from-study-900 via-study-900/90 to-transparent pt-10">
-            <InputBar
-              onSendMessage={handleSend}
-              isGenerating={isGenerating}
-              onStop={stopGeneration}
-              attachedDocuments={attachedDocuments}
-              onDocumentToggle={toggleDocument}
-              isSpeaking={isSpeaking}
-              onStopSpeaking={stopSpeaking}
-            />
-          </div>
-        )}
-      </main>
+            {currentView === "chat" && (
+              <div className="w-full relative z-30 bg-gradient-to-t from-study-900 via-study-900/90 to-transparent pt-10">
+                <InputBar
+                  onSendMessage={handleSend}
+                  isGenerating={isGenerating}
+                  onStop={stopGeneration}
+                  attachedDocuments={attachedDocuments}
+                  onDocumentToggle={toggleDocument}
+                  isSpeaking={isSpeaking}
+                  onStopSpeaking={stopSpeaking}
+                />
+              </div>
+            )}
+          </main>
 
-      <HistoryModal 
-        isOpen={isHistoryModalOpen} 
-        onClose={() => setIsHistoryModalOpen(false)} 
-        onSelectSession={loadSession} 
-      />
+          <HistoryModal 
+            isOpen={isHistoryModalOpen} 
+            onClose={() => setIsHistoryModalOpen(false)} 
+            onSelectSession={loadSession} 
+          />
+        </>
+      )}
     </div>
   );
 }

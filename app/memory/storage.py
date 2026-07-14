@@ -24,8 +24,10 @@ def _ensure_dir() -> None:
 
 # ── Session file helpers ────────────────────────────────────────────────────
 
-def session_path(session_id: str) -> str:
-    return os.path.join(SESSIONS_DIR, f"{session_id}.json")
+def session_path(student_id: int, session_id: str) -> str:
+    user_dir = os.path.join(SESSIONS_DIR, f"student_{student_id}")
+    os.makedirs(user_dir, exist_ok=True)
+    return os.path.join(user_dir, f"{session_id}.json")
 
 
 def new_session_id() -> str:
@@ -45,9 +47,8 @@ def _make_title(first_user_message: str) -> str:
 
 # ── Save / load ──────────────────────────────────────────────────────────────
 
-def save_session(session_id: str, title: str, messages: List[Message], attached_document: Optional[str] = None) -> None:
+def save_session(student_id: int, session_id: str, title: str, messages: List[Message], attached_document: Optional[str] = None) -> None:
     """Save the full session (title + messages + docs) to its JSON file."""
-    _ensure_dir()
     data = {
         "id":         session_id,
         "title":      title,
@@ -56,15 +57,15 @@ def save_session(session_id: str, title: str, messages: List[Message], attached_
         "messages":   [{"role": m.role, "content": m.content} for m in messages],
     }
     try:
-        with open(session_path(session_id), "w", encoding="utf-8") as f:
+        with open(session_path(student_id, session_id), "w", encoding="utf-8") as f:
             json.dump(data, f, indent=2, ensure_ascii=False)
     except Exception as e:
         log.error("Failed to save session %s: %s", session_id, e)
 
 
-def load_session(session_id: str) -> Optional[dict]:
+def load_session(student_id: int, session_id: str) -> Optional[dict]:
     """Load a session dict {id, title, updated_at, messages: [Message]}."""
-    path = session_path(session_id)
+    path = session_path(student_id, session_id)
     if not os.path.exists(path):
         return None
     try:
@@ -81,14 +82,15 @@ def load_session(session_id: str) -> Optional[dict]:
         return None
 
 
-def list_sessions() -> List[dict]:
-    """Return all sessions sorted newest-first. Each entry: {id, title, updated_at}."""
-    _ensure_dir()
+def list_sessions(student_id: int) -> List[dict]:
+    """Return all sessions sorted newest-first for the student. Each entry: {id, title, updated_at}."""
+    user_dir = os.path.join(SESSIONS_DIR, f"student_{student_id}")
+    os.makedirs(user_dir, exist_ok=True)
     results = []
-    for fname in os.listdir(SESSIONS_DIR):
+    for fname in os.listdir(user_dir):
         if not fname.endswith(".json"):
             continue
-        path = os.path.join(SESSIONS_DIR, fname)
+        path = os.path.join(user_dir, fname)
         try:
             with open(path, "r", encoding="utf-8") as f:
                 data = json.load(f)
@@ -104,16 +106,16 @@ def list_sessions() -> List[dict]:
     return results
 
 
-def delete_session(session_id: str) -> None:
-    path = session_path(session_id)
+def delete_session(student_id: int, session_id: str) -> None:
+    path = session_path(student_id, session_id)
     try:
         if os.path.exists(path):
             os.remove(path)
     except Exception as e:
         log.error("Failed to delete session %s: %s", session_id, e)
 
-def rename_session(session_id: str, new_title: str) -> None:
-    path = session_path(session_id)
+def rename_session(student_id: int, session_id: str, new_title: str) -> None:
+    path = session_path(student_id, session_id)
     if not os.path.exists(path):
         return
     try:

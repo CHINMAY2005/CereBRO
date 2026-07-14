@@ -1,5 +1,5 @@
 "use client";
-import { getApiUrl } from "../config";
+import { getApiUrl, authFetch } from "../config";
 
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
@@ -31,7 +31,7 @@ export default function HistoryModal({ isOpen, onClose, onSelectSession }: Histo
     const fetchSessions = async () => {
       setIsLoading(true);
       try {
-        const res = await fetch(getApiUrl("/sessions"));
+        const res = await authFetch(getApiUrl("/sessions"));
         const data = await res.json();
         if (mounted) setSessions(data.sessions || []);
       } catch (error) {
@@ -56,7 +56,7 @@ export default function HistoryModal({ isOpen, onClose, onSelectSession }: Histo
     
     setIsDeleting(sessionId);
     try {
-      const res = await fetch(getApiUrl(`/sessions/${sessionId}`), {
+      const res = await authFetch(getApiUrl(`/sessions/${sessionId}`), {
         method: "DELETE"
       });
       if (res.ok) {
@@ -86,7 +86,7 @@ export default function HistoryModal({ isOpen, onClose, onSelectSession }: Histo
     }
 
     try {
-      const res = await fetch(getApiUrl(`/sessions/${sessionId}`), {
+      const res = await authFetch(getApiUrl(`/sessions/${sessionId}`), {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ title: editTitle.trim() })

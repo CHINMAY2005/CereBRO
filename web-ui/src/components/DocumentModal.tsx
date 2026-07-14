@@ -1,5 +1,5 @@
 "use client";
-import { getApiUrl } from "../config";
+import { getApiUrl, authFetch } from "../config";
 
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
@@ -22,7 +22,7 @@ export default function DocumentModal({ isOpen, onClose, onSelectDocument }: Doc
     const fetchDocuments = async () => {
       setIsLoading(true);
       try {
-        const res = await fetch(getApiUrl("/documents"));
+        const res = await authFetch(getApiUrl("/documents"));
         const data = await res.json();
         if (mounted) setDocuments(data.documents || []);
       } catch (error) {
@@ -44,7 +44,7 @@ export default function DocumentModal({ isOpen, onClose, onSelectDocument }: Doc
   const handleDelete = async (filename: string) => {
     setIsDeleting(filename);
     try {
-      const res = await fetch(getApiUrl(`/documents/${encodeURIComponent(filename)}`), {
+      const res = await authFetch(getApiUrl(`/documents/${encodeURIComponent(filename)}`), {
         method: "DELETE"
       });
       if (res.ok) {

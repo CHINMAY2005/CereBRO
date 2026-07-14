@@ -1,9 +1,9 @@
 "use client";
-import { getApiUrl } from "../config";
+import { getApiUrl, authFetch, logout } from "../config";
 
 import { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Plus, MessageSquare, BookOpen, FileText, ChevronRight, ChevronLeft, GraduationCap, Pencil, Brain, BarChart3, Layers, Users, Clock } from "lucide-react";
+import { Plus, MessageSquare, BookOpen, FileText, ChevronRight, ChevronLeft, GraduationCap, Pencil, Brain, BarChart3, Layers, Users, Clock, LogOut } from "lucide-react";
 import { cn } from "@/lib/utils";
 import DocumentModal from "./DocumentModal";
 
@@ -35,16 +35,13 @@ export default function Sidebar({
   const [isCollapsed, setIsCollapsed] = useState(false);
   const [isDocModalOpen, setIsDocModalOpen] = useState(false);
 
-  // Editable name — persisted in localStorage
-  const [userName, setUserName] = useState("Satwik");
-  const [isEditingName, setIsEditingName] = useState(false);
-  const nameInputRef = useRef<HTMLInputElement>(null);
+  const [userName, setUserName] = useState("Student");
 
   // Recent chats — fetched from backend
   const [recentChats, setRecentChats] = useState<RecentChat[]>([]);
 
   useEffect(() => {
-    const saved = localStorage.getItem("cerebro_user_name");
+    const saved = localStorage.getItem("cerebro_name");
     if (saved) setUserName(saved);
   }, []);
 
@@ -52,7 +49,7 @@ export default function Sidebar({
   useEffect(() => {
     const fetchRecent = async () => {
       try {
-        const res = await fetch(getApiUrl("/sessions"));
+        const res = await authFetch(getApiUrl("/sessions"));
         const data = await res.json();
         const sessions: RecentChat[] = data.sessions || [];
         // Show the 5 most recent
@@ -67,23 +64,6 @@ export default function Sidebar({
     const interval = setInterval(fetchRecent, 10000);
     return () => clearInterval(interval);
   }, [refreshTrigger]);
-
-  const handleNameSave = () => {
-    const trimmed = userName.trim();
-    if (trimmed) {
-      setUserName(trimmed);
-      localStorage.setItem("cerebro_user_name", trimmed);
-    } else {
-      setUserName("Satwik");
-      localStorage.setItem("cerebro_user_name", "Satwik");
-    }
-    setIsEditingName(false);
-  };
-
-  const startEditing = () => {
-    setIsEditingName(true);
-    setTimeout(() => nameInputRef.current?.focus(), 50);
-  };
 
   return (
     <motion.aside
@@ -207,33 +187,28 @@ export default function Sidebar({
         </div>
       </div>
 
-      {/* Footer Profile — editable name */}
+      {/* Footer Profile — editable name & logout */}
       <div className="p-4 border-t border-warm-border">
-        <div className="w-full flex items-center gap-3 p-2 rounded-xl">
-          <div className="w-9 h-9 rounded-full bg-gradient-to-br from-amber-glow to-sage flex items-center justify-center border border-white/20 shadow-[0_0_10px_rgba(245,166,35,0.25)] flex-shrink-0">
-            <span className="font-bold text-study-900 text-sm">{userName.charAt(0).toUpperCase()}</span>
-          </div>
-          {!isCollapsed && (
-            <div className="flex-1 min-w-0 flex items-center gap-2">
-              {isEditingName ? (
-                <input
-                  ref={nameInputRef}
-                  type="text"
-                  value={userName}
-                  onChange={(e) => setUserName(e.target.value)}
-                  onBlur={handleNameSave}
-                  onKeyDown={(e) => { if (e.key === "Enter") handleNameSave(); if (e.key === "Escape") { setIsEditingName(false); } }}
-                  className="bg-warm-200 border border-amber-glow/30 rounded-md px-2 py-1 text-sm text-foreground outline-none focus:border-amber-glow w-full transition-colors"
-                  maxLength={20}
-                />
-              ) : (
-                <div className="flex items-center gap-2 group cursor-pointer" onClick={startEditing}>
-                  <span className="text-sm font-semibold text-foreground truncate">{userName}</span>
-                  <Pencil size={13} className="text-foreground/30 opacity-0 group-hover:opacity-100 transition-opacity flex-shrink-0" />
-                </div>
-              )}
+        <div className="w-full flex items-center justify-between p-2 rounded-xl">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="w-9 h-9 rounded-full bg-gradient-to-br from-amber-glow to-sage flex items-center justify-center border border-white/20 shadow-[0_0_10px_rgba(245,166,35,0.25)] flex-shrink-0">
+              <span className="font-bold text-study-900 text-sm">{userName.charAt(0).toUpperCase()}</span>
             </div>
-          )}
+            {!isCollapsed && (
+              <span className="text-sm font-semibold text-foreground truncate">{userName}</span>
+            )}
+          </div>
+          <button
+            onClick={() => {
+              authFetch(getApiUrl("auth/logout"), { method: "POST" }).finally(() => {
+                logout();
+              });
+            }}
+            className="p-2 rounded-lg hover:bg-red-500/10 text-foreground/40 hover:text-red-500 transition-colors flex-shrink-0"
+            title="Log Out"
+          >
+            <LogOut size={16} />
+          </button>
         </div>
       </div>
 

@@ -1,5 +1,5 @@
 "use client";
-import { getApiUrl } from "../config";
+import { getApiUrl, authFetch } from "../config";
 
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
@@ -34,7 +34,7 @@ export default function DiagnosticQuiz() {
   const [selectedDoc, setSelectedDoc] = useState<string>("");
 
   useEffect(() => {
-    fetch(getApiUrl("/documents"))
+    authFetch(getApiUrl("/documents"))
       .then((res) => res.json())
       .then((data) => setDocuments(data.documents || []))
       .catch((err) => console.error("Failed to fetch documents:", err));
@@ -44,7 +44,7 @@ export default function DiagnosticQuiz() {
     setPhase("loading");
     try {
       const url = selectedDoc ? getApiUrl(`/diagnostic/start?filename=${encodeURIComponent(selectedDoc)}`) : getApiUrl("/diagnostic/start");
-      const res = await fetch(url, { method: "POST" });
+      const res = await authFetch(url, { method: "POST" });
       const data = await res.json();
       if (data.questions && data.questions.length > 0) {
         setQuiz(data);
@@ -90,7 +90,7 @@ export default function DiagnosticQuiz() {
     setSubmitting(true);
     try {
       const url = selectedDoc ? getApiUrl(`/diagnostic/submit?filename=${encodeURIComponent(selectedDoc)}`) : getApiUrl("/diagnostic/submit");
-      await fetch(url, {
+      await authFetch(url, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ answers }),
