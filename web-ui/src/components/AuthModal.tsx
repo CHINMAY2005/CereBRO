@@ -7,9 +7,10 @@ import { getApiUrl } from "../config";
 
 interface AuthModalProps {
   onSuccess: () => void;
+  onClose?: () => void;
 }
 
-export default function AuthModal({ onSuccess }: AuthModalProps) {
+export default function AuthModal({ onSuccess, onClose }: AuthModalProps) {
   const [isLogin, setIsLogin] = useState(true);
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
@@ -98,8 +99,17 @@ export default function AuthModal({ onSuccess }: AuthModalProps) {
         initial={{ opacity: 0, scale: 0.95 }}
         animate={{ opacity: 1, scale: 1 }}
         exit={{ opacity: 0, scale: 0.95 }}
-        className="w-full max-w-md overflow-hidden rounded-3xl border border-warm-border/50 bg-warm-50/80 p-6 md:p-8 shadow-2xl backdrop-blur-xl"
+        className="w-full max-w-md overflow-hidden rounded-3xl border border-warm-border/50 bg-warm-50/80 p-6 md:p-8 shadow-2xl backdrop-blur-xl relative"
       >
+        {onClose && (
+          <button
+            onClick={onClose}
+            className="absolute top-4 right-4 p-2 rounded-full hover:bg-study-900/10 text-foreground/40 hover:text-foreground transition-colors z-10"
+            type="button"
+          >
+            <X className="w-5 h-5" />
+          </button>
+        )}
         {/* Brand Header */}
         <div className="flex flex-col items-center mb-6 text-center">
           <div className="w-12 h-12 rounded-2xl bg-amber-glow/10 flex items-center justify-center mb-3">

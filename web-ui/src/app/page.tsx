@@ -13,11 +13,13 @@ import DiagnosticQuiz from "@/components/DiagnosticQuiz";
 import LearningPath from "@/components/LearningPath";
 import ParentView from "@/components/ParentView";
 import AuthModal from "@/components/AuthModal";
+import LandingPage from "@/components/LandingPage";
 import { useChatWebSocket } from "@/hooks/useChatWebSocket";
 import { motion, AnimatePresence } from "framer-motion";
 
 export default function Home() {
   const [isAuthenticated, setIsAuthenticated] = useState<boolean | null>(null);
+  const [showAuthModal, setShowAuthModal] = useState(false);
   const { messages, isGenerating, sendMessage, stopGeneration, clearChat, loadSession, attachedDocuments, toggleDocument, isSpeaking, stopSpeaking, sessionId } = useChatWebSocket();
   const [isHistoryModalOpen, setIsHistoryModalOpen] = useState(false);
   const [currentView, setCurrentView] = useState("chat");
@@ -170,12 +172,21 @@ export default function Home() {
           <div className="w-10 h-10 border-4 border-amber-glow border-t-transparent rounded-full animate-spin" />
         </div>
       ) : !isAuthenticated ? (
-        <AuthModal
-          onSuccess={() => {
-            setIsAuthenticated(true);
-            setRefreshTrigger((prev) => prev + 1);
-          }}
-        />
+        <>
+          <LandingPage onGetStarted={() => setShowAuthModal(true)} />
+          <AnimatePresence>
+            {showAuthModal && (
+              <AuthModal
+                onSuccess={() => {
+                  setIsAuthenticated(true);
+                  setShowAuthModal(false);
+                  setRefreshTrigger((prev) => prev + 1);
+                }}
+                onClose={() => setShowAuthModal(false)}
+              />
+            )}
+          </AnimatePresence>
+        </>
       ) : (
         <>
           {/* Background warm radial glow effect */}
